@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capítulo 1 — Esfuerzos y Deformaciones</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@700;900&display=swap');
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1f2937;
+    --border: #30363d;
+    --accent: #3b82f6;
+    --accent2: #f59e0b;
+    --accent3: #10b981;
+    --accent4: #ef4444;
+    --accent5: #8b5cf6;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #c9d1d9;
+    --tension: #3b82f6;
+    --compression: #ef4444;
+    --shear: #f59e0b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+    animation: gridPulse 8s ease-in-out infinite;
+  }
+  @keyframes gridPulse { 0%,100%{opacity:.5} 50%{opacity:1} }
+  .hero-badge {
+    background: rgba(59,130,246,.15);
+    border: 1px solid rgba(59,130,246,.3);
+    color: var(--accent);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    position: relative;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    position: relative;
+    margin-bottom: 12px;
+  }
+  .hero h1 .cap { color: var(--accent); }
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--text2);
+    max-width: 540px;
+    margin: 16px auto 48px;
+    position: relative;
+  }
+  .hero-stats {
+    display: flex; gap: 40px;
+    position: relative;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat .n {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2rem; font-weight: 500;
+    color: var(--accent);
+    display: block;
+  }
+  .hero-stat .l { font-size: .75rem; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* ── NAV ── */
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 0;
+    overflow-y: auto;
+    z-index: 100;
+    transform: translateX(-100%);
+    transition: transform .3s;
+  }
+  .sidebar.open { transform: translateX(0); }
+  .nav-toggle {
+    position: fixed; top: 16px; left: 16px; z-index: 200;
+    background: var(--accent); border: none;
+    color: white; width: 40px; height: 40px;
+    border-radius: 8px; cursor: pointer;
+    font-size: 18px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(59,130,246,.4);
+    transition: background .2s;
+  }
+  .nav-toggle:hover { background: #2563eb; }
+  .sidebar-title {
+    font-size: .7rem; color: var(--text2);
+    text-transform: uppercase; letter-spacing: 2px;
+    padding: 0 20px 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .sidebar a {
+    display: block; padding: 8px 20px;
+    color: var(--text2); text-decoration: none;
+    font-size: .82rem; transition: all .15s;
+    border-left: 2px solid transparent;
+  }
+  .sidebar a:hover, .sidebar a.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: rgba(59,130,246,.06);
+  }
+
+  /* ── CONTENT ── */
+  main { max-width: 900px; margin: 0 auto; padding: 60px 24px 100px; }
+
+  .section {
+    margin-bottom: 80px;
+    scroll-margin-top: 40px;
+  }
+
+  .section-header {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .75rem; font-weight: 500;
+    color: var(--accent);
+    background: rgba(59,130,246,.1);
+    border: 1px solid rgba(59,130,246,.25);
+    padding: 4px 10px; border-radius: 6px;
+    white-space: nowrap;
+  }
+  .section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; font-weight: 700;
+    color: var(--text);
+  }
+
+  p { color: var(--text3); margin-bottom: 14px; }
+
+  /* ── FORMULA BOX ── */
+  .formula {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 20px 24px;
+    margin: 20px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .95rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .formula::before {
+    content: attr(data-label);
+    position: absolute; top: 8px; right: 12px;
+    font-size: .65rem; color: var(--accent);
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .formula .main-eq {
+    font-size: 1.1rem; color: var(--text);
+    margin-bottom: 8px;
+  }
+  .formula .units { font-size: .8rem; color: var(--text2); }
+
+  /* ── CONCEPT CARDS ── */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin: 24px 0; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    transition: border-color .2s, transform .2s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card-icon { font-size: 1.8rem; margin-bottom: 10px; }
+  .card h3 { font-size: .95rem; font-weight: 600; margin-bottom: 6px; }
+  .card p { font-size: .83rem; color: var(--text2); margin: 0; }
+
+  /* ── TABLE ── */
+  .data-table {
+    width: 100%; border-collapse: collapse;
+    margin: 20px 0;
+    font-size: .88rem;
+  }
+  .data-table th {
+    background: var(--surface);
+    padding: 10px 16px;
+    text-align: left; color: var(--text2);
+    font-weight: 600; font-size: .75rem;
+    letter-spacing: .5px; text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table td {
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(48,54,61,.5);
+    color: var(--text3);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .85rem;
+  }
+  .data-table tr:hover td { background: rgba(59,130,246,.04); }
+
+  /* ── EXAMPLE BOX ── */
+  .example {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 24px 0;
+  }
+  .example-header {
+    background: linear-gradient(135deg, rgba(59,130,246,.15), rgba(59,130,246,.05));
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex; align-items: center; gap: 12px;
+    cursor: pointer; user-select: none;
+  }
+  .example-header .ex-num {
+    background: var(--accent); color: white;
+    font-size: .7rem; font-weight: 700;
+    padding: 3px 9px; border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .example-header h4 { font-size: .9rem; font-weight: 600; flex: 1; }
+  .example-header .toggle { color: var(--text2); font-size: 1.1rem; transition: transform .3s; }
+  .example-header.open .toggle { transform: rotate(180deg); }
+  .example-body { padding: 20px; display: none; }
+  .example-body.open { display: block; }
+  .given {
+    background: rgba(16,185,129,.06);
+    border: 1px solid rgba(16,185,129,.2);
+    border-radius: 6px; padding: 12px 16px;
+    margin-bottom: 14px; font-size: .85rem;
+  }
+  .given strong { color: var(--accent3); font-size: .7rem; text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 6px; }
+  .solution-step {
+    background: var(--surface2);
+    border-radius: 6px; padding: 12px 16px;
+    margin-bottom: 10px; font-size: .85rem;
+    border-left: 2px solid var(--accent);
+  }
+  .solution-step .step-label { font-size: .7rem; color: var(--text2); margin-bottom: 4px; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .answer-box {
+    background: rgba(245,158,11,.08);
+    border: 1px solid rgba(245,158,11,.25);
+    border-radius: 6px; padding: 12px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .88rem; margin-top: 10px;
+  }
+  .answer-box strong { color: var(--accent2); }
+
+  /* ── INTERACTIVE CALCULATOR ── */
+  .calc-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+  }
+  .calc-title {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 20px;
+  }
+  .calc-title .icon { font-size: 1.3rem; }
+  .calc-title h3 { font-size: 1rem; font-weight: 600; }
+  .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+  .input-group label {
+    display: block; font-size: .75rem;
+    color: var(--text2); margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: .5px;
+  }
+  .input-group input, .input-group select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px; padding: 10px 12px;
+    color: var(--text); font-family: 'JetBrains Mono', monospace;
+    font-size: .9rem; outline: none;
+    transition: border-color .2s;
+  }
+  .input-group input:focus, .input-group select:focus { border-color: var(--accent); }
+  .calc-btn {
+    background: var(--accent); color: white;
+    border: none; border-radius: 8px;
+    padding: 12px 24px; cursor: pointer;
+    font-size: .9rem; font-weight: 600;
+    transition: background .2s, transform .1s;
+    width: 100%;
+  }
+  .calc-btn:hover { background: #2563eb; }
+  .calc-btn:active { transform: scale(.98); }
+  .calc-result {
+    margin-top: 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 16px;
+    display: none;
+  }
+  .calc-result.show { display: block; }
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .result-item { text-align: center; }
+  .result-item .val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.4rem; font-weight: 500;
+    color: var(--accent2); display: block;
+  }
+  .result-item .lbl { font-size: .72rem; color: var(--text2); text-transform: uppercase; }
+
+  /* ── CANVAS / SVG ── */
+  .viz-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+    overflow: hidden;
+  }
+  .viz-wrap canvas { display: block; max-width: 100%; margin: 0 auto; }
+
+  /* ── STRESS DIAGRAM SVG ── */
+  .stress-svg { width: 100%; }
+
+  /* ── KEY POINTS ── */
+  .key-point {
+    display: flex; gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px 16px;
+    margin: 10px 0;
+  }
+  .key-point .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent); flex-shrink: 0;
+    margin-top: 7px;
+  }
+  .key-point p { margin: 0; font-size: .87rem; color: var(--text3); }
+
+  /* ── STRESS TYPE COMPARISON ── */
+  .type-tabs {
+    display: flex; gap: 4px; flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .type-tab {
+    padding: 8px 16px; border-radius: 6px;
+    font-size: .82rem; font-weight: 600;
+    cursor: pointer; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text2);
+    transition: all .2s;
+  }
+  .type-tab.active-tension { background: rgba(59,130,246,.15); color: var(--tension); border-color: rgba(59,130,246,.4); }
+  .type-tab.active-compression { background: rgba(239,68,68,.15); color: var(--compression); border-color: rgba(239,68,68,.4); }
+  .type-tab.active-shear { background: rgba(245,158,11,.15); color: var(--shear); border-color: rgba(245,158,11,.4); }
+
+  /* ── STRESS-STRAIN INTERACTIVE ── */
+  #ssCanvas { border-radius: 8px; cursor: pointer; }
+
+  /* ── MATERIAL COMPARISON ── */
+  .mat-bars { display: flex; flex-direction: column; gap: 12px; }
+  .mat-bar { display: flex; align-items: center; gap: 12px; }
+  .mat-bar label { width: 90px; font-size: .8rem; color: var(--text2); }
+  .mat-bar-track {
+    flex: 1; height: 24px;
+    background: var(--bg); border-radius: 4px;
+    overflow: hidden; position: relative;
+    border: 1px solid var(--border);
+  }
+  .mat-bar-fill {
+    height: 100%; border-radius: 4px;
+    transition: width 1s cubic-bezier(.34,1.56,.64,1);
+    position: relative;
+    display: flex; align-items: center; justify-content: flex-end;
+    padding-right: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .72rem; color: white; font-weight: 600;
+  }
+  .mat-bar .e-val { font-family: 'JetBrains Mono', monospace; font-size: .8rem; color: var(--text2); width: 80px; text-align: right; }
+
+  /* ── POISSON VISUALIZER ── */
+  #poissonCanvas { border-radius: 8px; }
+
+  /* ── TEMP STRESS ── */
+  .temp-vis {
+    display: flex; align-items: center; gap: 0;
+    margin: 20px 0;
+  }
+  .temp-wall {
+    width: 20px; height: 80px;
+    background: repeating-linear-gradient(45deg, var(--border), var(--border) 4px, transparent 4px, transparent 8px);
+    border: 2px solid var(--text2); border-radius: 4px;
+  }
+  .temp-bar-wrap { flex: 1; height: 30px; position: relative; }
+  .temp-bar-inner {
+    height: 30px; background: linear-gradient(90deg, #3b82f6, #6366f1);
+    transition: width .5s ease;
+    position: absolute; top: 0; left: 0;
+    border-radius: 2px;
+  }
+  .temp-info { position: absolute; top: -22px; right: 0; font-size: .75rem; color: var(--accent2); }
+
+  /* ── SECTION BREADCRUMB ── */
+  .breadcrumb {
+    font-size: .75rem; color: var(--text2);
+    margin-bottom: 32px; margin-top: -20px;
+    display: flex; gap: 8px; align-items: center;
+  }
+  .breadcrumb span { color: var(--text2); }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 60px 0;
+  }
+
+  /* ── TOOLTIP ── */
+  .tooltip-wrap { position: relative; display: inline-block; cursor: help; }
+  .tooltip-wrap .tt {
+    display: none; position: absolute; bottom: 120%;
+    left: 50%; transform: translateX(-50%);
+    background: #1f2937; border: 1px solid var(--border);
+    color: var(--text3); font-size: .78rem;
+    padding: 6px 10px; border-radius: 6px;
+    white-space: nowrap; z-index: 50;
+  }
+  .tooltip-wrap:hover .tt { display: block; }
+  .underline-accent { border-bottom: 1px dashed var(--accent); }
+
+  /* ── HIGHLIGHT ── */
+  .hl-blue { color: var(--accent); }
+  .hl-yellow { color: var(--accent2); }
+  .hl-green { color: var(--accent3); }
+  .hl-red { color: var(--accent4); }
+  .hl-purple { color: var(--accent5); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .calc-grid { grid-template-columns: 1fr; }
+    .hero-stats { gap: 24px; }
+  }
+
+  /* ── ANIMATED ENTRY ── */
+  .fade-in {
+    opacity: 0; transform: translateY(20px);
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  .fade-in.visible { opacity: 1; transform: none; }
+
+  /* Quiz */
+  .quiz-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 24px; margin: 24px 0;
+  }
+  .quiz-q { font-size: .95rem; font-weight: 600; margin-bottom: 16px; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opt {
+    padding: 12px 16px; border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg); color: var(--text3);
+    cursor: pointer; font-size: .88rem;
+    transition: all .2s; text-align: left;
+  }
+  .quiz-opt:hover { border-color: var(--accent); color: var(--text); }
+  .quiz-opt.correct { background: rgba(16,185,129,.1); border-color: var(--accent3); color: var(--accent3); }
+  .quiz-opt.wrong { background: rgba(239,68,68,.1); border-color: var(--accent4); color: var(--accent4); }
+  .quiz-feedback { margin-top: 12px; font-size: .85rem; display: none; }
+  .quiz-feedback.show { display: block; }
+
+  /* Elastic constants relations */
+  .rel-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 16px; margin: 10px 0;
+  }
+  .rel-card h4 { font-size: .85rem; color: var(--text2); margin-bottom: 8px; font-weight: 500; }
+  .rel-card .eq { font-family: 'JetBrains Mono', monospace; font-size: 1rem; color: var(--accent2); }
+
+  /* Scroll progress */
+  #progress {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent5));
+    width: 0%; z-index: 999; transition: width .1s;
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<button class="nav-toggle" onclick="toggleNav()" title="Menú">☰</button>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-title">Capítulo 1</div>
+  <a href="#hero">Inicio</a>
+  <a href="#s1">1.1 Esfuerzo</a>
+  <a href="#s2">1.2 Tensión, Compresión y Deformación</a>
+  <a href="#s3">1.3 Ley de Hooke y Módulo E</a>
+  <a href="#s4">1.4 Diagrama Esfuerzo-Deformación</a>
+  <a href="#s5">1.5 Barra Cónica</a>
+  <a href="#s6">1.6 Peso Propio</a>
+  <a href="#s7">1.7 Superposición</a>
+  <a href="#s8">1.8 Sección Variable</a>
+  <a href="#s9">1.9 Barras Compuestas</a>
+  <a href="#s10">1.10 Esfuerzo Cortante</a>
+  <a href="#s11">1.11 Esfuerzo Cortante Complementario</a>
+  <a href="#s12">1.12 Deformación Volumétrica</a>
+  <a href="#s13">1.13 Razón de Poisson</a>
+  <a href="#s14">1.14 Constantes Elásticas</a>
+  <a href="#s15">1.15 Esfuerzos Térmicos</a>
+  <a href="#calc">🧮 Calculadora</a>
+  <a href="#quiz">🧩 Quiz</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-badge">Ingeniería Mecánica · Mecatrónica</div>
+  <h1>
+    <span class="cap">Esfuerzos</span> y<br>Deformaciones
+  </h1>
+  <p class="hero-sub">Capítulo 1 — Mecánica de Sólidos Deformables. Domina los fundamentos que rigen el comportamiento de materiales bajo cargas.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><span class="n">15</span><span class="l">Secciones</span></div>
+    <div class="hero-stat"><span class="n">44+</span><span class="l">Ejemplos</span></div>
+    <div class="hero-stat"><span class="n">∞</span><span class="l">Calculadoras</span></div>
+    <div class="hero-stat"><span class="n">5</span><span class="l">Materiales</span></div>
+  </div>
+</section>
+
+<main>
+
+<!-- ── SECTION 1.1 STRESS ── -->
+<section class="section fade-in" id="s1">
+  <div class="section-header">
+    <span class="section-num">1.1</span>
+    <h2>Esfuerzo (Stress)</h2>
+  </div>
+
+  <p>Cuando una barra metálica recibe fuerzas opuestas en sus extremos, las moléculas internas oponen resistencia a la deformación. Esa <strong>resistencia interna por unidad de área</strong> se denomina <span class="hl-blue">esfuerzo</span>.</p>
+
+  <!-- Visual: bar under load -->
+  <div class="viz-wrap">
+    <svg viewBox="0 0 500 160" class="stress-svg" id="barViz">
+      <!-- arrows left -->
+      <defs>
+        <marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#3b82f6"/>
+        </marker>
+        <marker id="ahl" markerWidth="8" markerHeight="8" refX="2" refY="3" orient="auto">
+          <path d="M8,0 L8,6 L0,3 z" fill="#3b82f6"/>
+        </marker>
+      </defs>
+      <!-- bar body -->
+      <rect x="120" y="55" width="260" height="50" rx="4" fill="#1f2937" stroke="#30363d" stroke-width="1.5"/>
+      <!-- cross-section highlight -->
+      <line x1="250" y1="50" x2="250" y2="115" stroke="#3b82f6" stroke-width="2" stroke-dasharray="4,3"/>
+      <text x="255" y="45" fill="#3b82f6" font-size="10" font-family="JetBrains Mono">X–X</text>
+      <!-- force arrows left -->
+      <line x1="60" y1="80" x2="115" y2="80" stroke="#3b82f6" stroke-width="2.5" marker-end="url(#ah)"/>
+      <text x="35" y="85" fill="#3b82f6" font-size="13" font-family="JetBrains Mono" font-weight="bold">P</text>
+      <!-- force arrows right -->
+      <line x1="440" y1="80" x2="385" y2="80" stroke="#3b82f6" stroke-width="2.5" marker-end="url(#ahl)"/>
+      <text x="444" y="85" fill="#3b82f6" font-size="13" font-family="JetBrains Mono" font-weight="bold">P</text>
+      <!-- R label -->
+      <text x="236" y="92" fill="#f59e0b" font-size="11" font-family="JetBrains Mono">R</text>
+      <!-- A label -->
+      <text x="255" y="145" fill="#8b949e" font-size="10" font-family="Inter">Área A</text>
+      <!-- sigma label -->
+      <text x="30" y="135" fill="#e6edf3" font-size="11" font-family="JetBrains Mono">σ = P / A</text>
+      <!-- segments A B -->
+      <text x="155" y="92" fill="#8b949e" font-size="12" font-family="Inter">A</text>
+      <text x="330" y="92" fill="#8b949e" font-size="12" font-family="Inter">B</text>
+    </svg>
+  </div>
+
+  <div class="formula" data-label="Ecuación 1.1">
+    <div class="main-eq">σ = P / A</div>
+    <div class="units">donde σ = esfuerzo [N/mm² o Pa] · P = carga [N] · A = área [mm²]</div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">📐</div>
+      <h3>Unidades</h3>
+      <p>1 Pascal = 1 N/m² &nbsp;|&nbsp; 1 MPa = 10⁶ Pa &nbsp;|&nbsp; 1 GPa = 10⁹ Pa</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚖️</div>
+      <h3>Carga vs. Esfuerzo</h3>
+      <p>La carga se aplica al cuerpo; el esfuerzo se <em>induce</em> en el material como respuesta interna.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">💧</div>
+      <h3>Esfuerzo vs. Presión</h3>
+      <p>El esfuerzo actúa en sólidos y varía con la dirección. La presión actúa en fluidos y es igual en todas direcciones.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── SECTION 1.2 ── -->
+<section class="section fade-in" id="s2">
+  <div class="section-header">
+    <span class="section-num">1.2</span>
+    <h2>Tensión, Compresión y Deformación Unitaria</h2>
+  </div>
+
+  <!-- Tipo selector -->
+  <div class="type-tabs">
+    <button class="type-tab active-tension" onclick="showType('tension',this)">Tensión (Jalón)</button>
+    <button class="type-tab" onclick="showType('compression',this)">Compresión</button>
+  </div>
+
+  <div class="viz-wrap">
+    <canvas id="typeCanvas" width="560" height="140"></canvas>
+  </div>
+
+  <p id="typeDesc" style="min-height:40px"></p>
+
+  <div class="formula" data-label="Deformación Unitaria (Eq. 1.2)">
+    <div class="main-eq">ε = δL / L</div>
+    <div class="units">δL = cambio de longitud · L = longitud original · ε es adimensional</div>
+  </div>
+
+  <div class="key-point"><div class="dot"></div><p><strong>Positiva (+)</strong> si hay alargamiento (tensión). <strong>Negativa (–)</strong> si hay acortamiento (compresión).</p></div>
+  <div class="key-point"><div class="dot" style="background:var(--accent2)"></div><p>La deformación unitaria se expresa en mm/mm o m/m, por lo que es <strong>adimensional</strong>.</p></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── SECTION 1.3 ── -->
+<section class="section fade-in" id="s3">
+  <div class="section-header">
+    <span class="section-num">1.3</span>
+    <h2>Límite Elástico, Ley de Hooke y Módulo E</h2>
+  </div>
+
+  <p>Dentro del <span class="hl-green">límite elástico</span>, el esfuerzo es directamente proporcional a la deformación. Esto es la <strong>Ley de Hooke</strong>.</p>
+
+  <div class="formula" data-label="Ley de Hooke (Eq. 1.3)">
+    <div class="main-eq">σ = E · ε &nbsp;&nbsp;→&nbsp;&nbsp; E = σ / ε</div>
+    <div class="units">E = Módulo de Young o de Elasticidad [N/m², Pa, GPa]</div>
+  </div>
+
+  <div class="formula" data-label="Deformación Total (Eq. 1.4)">
+    <div class="main-eq">δL = PL / AE</div>
+    <div class="units">P [N] · L [mm] · A [mm²] · E [N/mm²]</div>
+  </div>
+
+  <p>El Módulo de Young <strong>es propiedad del material</strong> — independiente de la magnitud de la fuerza, la geometría de la barra o el tipo de carga.</p>
+
+  <!-- E comparison bars -->
+  <div class="viz-wrap">
+    <p style="font-size:.8rem;color:var(--text2);margin-bottom:16px;">Módulo de Elasticidad E de materiales comunes</p>
+    <div class="mat-bars" id="matBars"></div>
+  </div>
+
+  <!-- Examples -->
+  <div class="example">
+    <div class="example-header" onclick="toggleEx(this)">
+      <span class="ex-num">EJ 1.1</span>
+      <h4>Barra de acero bajo carga axial</h4>
+      <span class="toggle">▼</span>
+    </div>
+    <div class="example-body">
+      <div class="given">
+        <strong>Datos</strong>
+        Barra de acero: L = 1.5 m | b = 50 mm | t = 20 mm | P = 120 kN | δL = 0.9 mm
+      </div>
+      <div class="solution-step">
+        <div class="step-label">① Área de sección transversal</div>
+        <span class="mono">A = 50 × 20 = 1,000 mm²</span>
+      </div>
+      <div class="solution-step">
+        <div class="step-label">② Esfuerzo</div>
+        <span class="mono">σ = P/A = (120 × 10³) / 1,000 = <span class="hl-blue">120 N/mm²</span></span>
+      </div>
+      <div class="solution-step">
+        <div class="step-label">③ Deformación unitaria</div>
+        <span class="mono">ε = δL/L = 0.9 / (1.5 × 10³) = <span class="hl-yellow">6 × 10⁻⁴</span></span>
+      </div>
+      <div class="solution-step">
+        <div class="step-label">④ Módulo de elasticidad</div>
+        <span class="mono">E = σ/ε = 120 / (6 × 10⁻⁴) = <span class="hl-green">2 × 10⁵ N/mm² = 200 GPa</span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="example">
+    <div class="example-header" onclick="toggleEx(this)">
+      <span class="ex-num">EJ 1.2</span>
+      <h4>Cilindro hueco de hierro fundido bajo compresión</h4>
+      <span class="toggle">▼</span>
+    </div>
+    <div class="example-body">
+      <div class="given">
+        <strong>Datos</strong>
+        D_ext = 75 mm | D_int = 60 mm | L = 600 mm | P = 50 kN (compresión) | E = 100 GPa
+      </div>
+      <div class="solution-step">
+        <div class="step-label">① Área anular</div>
+        <span class="mono">A = π/4 × (75² – 60²) = π/4 × (5625 – 3600) = <span class="hl-blue">1589.62 mm²</span></span>
+      </div>
+      <div class="solution-step">
+        <div class="step-label">② Esfuerzo compresivo</div>
+        <span class="mono">σ = 50,000 / 1589.62 = <span class="hl-yellow">31.45 N/mm²</span></span>
+      </div>
+      <div class="solution-step">
+        <div class="step-label">③ Acortamiento</div>
+        <span class="mono">δL = (σ/E) × L = (31.45/10⁵) × 600 = <span class="hl-green">0.1887 mm</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── SECTION 1.4 STRESS-STRAIN DIAGRAM ── -->
+<section class="section fade-in" id="s4">
+  <div class="section-header">
+    <span class="section-num">1.4</span>
+    <h2>Diagrama Esfuerzo-Deformación</h2>
+  </div>
+
+  <p>El diagrama σ-ε muestra el comportamiento completo de un material desde carga cero hasta la fractura. Haz clic en cualquier punto del diagrama para ver su significado.</p>
+
+  <div class="viz-wrap">
+    <canvas id="ssCanvas" width="600" height="380"></canvas>
+    <p id="ssInfo" style="font-size:.85rem;color:var(--text2);margin-top:12px;min-height:36px;text-align:center;"></p>
+  </div>
+
+  <div class="cards">
+    <div class="card" style="border-left:3px solid var(--accent)">
+      <div class="card-icon">📏</div>
+      <h3>A — Límite Proporcional</h3>
+      <p>Hooke aplica. La pendiente de la recta OA = módulo E.</p>
+    </div>
+    <div class="card" style="border-left:3px solid var(--accent3)">
+      <div class="card-icon">🔄</div>
+      <h3>B — Límite Elástico</h3>
+      <p>Máximo esfuerzo sin deformación permanente.</p>
+    </div>
+    <div class="card" style="border-left:3px solid var(--accent2)">
+      <div class="card-icon">⬇️</div>
+      <h3>C/D — Punto de Fluencia</h3>
+      <p>C = fluencia superior; D = fluencia inferior. Gran deformación sin aumento de carga.</p>
+    </div>
+    <div class="card" style="border-left:3px solid var(--accent5)">
+      <div class="card-icon">💪</div>
+      <h3>E — Resistencia Última</h3>
+      <p>Esfuerzo máximo. El endurecimiento por deformación alcanza su pico.</p>
+    </div>
+    <div class="card" style="border-left:3px solid var(--accent4)">
+      <div class="card-icon">💥</div>
+      <h3>F — Fractura</h3>
+      <p>Punto de rotura. Para acero dúctil: fractura en copa y cono.</p>
+    </div>
+  </div>
+
+  <div class="key-point"><div class="dot" style="background:var(--accent2)"></div>
+    <p><strong>Factor de seguridad:</strong> σ_trabajo = σ_última / Factor_seguridad. Considera imperfecciones, concentración de esfuerzos e incertidumbre de cargas.</p>
+  </div>
+
+  <div class="key-point"><div class="dot" style="background:var(--accent5)"></div>
+    <p><strong>Esfuerzo de prueba (Proof Stress):</strong> Para materiales sin punto de fluencia definido, se usa el 0.2% de deformación permanente como referencia.</p>
+  </div>
+
+  <!-- Material classification -->
+  <h3 style="margin:28px 0 16px;font-size:1rem;">Clasificación de Materiales</h3>
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">🟡</div>
+      <h3>Dúctil</h3>
+      <p>Gran deformación antes de fractura. Ej: acero, aluminio. % Elongación &gt; 5%.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔴</div>
+      <h3>Frágil</h3>
+      <p>Poca deformación, fallo súbito. Ej: hierro fundido, concreto.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔵</div>
+      <h3>Rígido</h3>
+      <p>Sin deformación bajo carga (modelo teórico).</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🟢</div>
+      <h3>Elástico Lineal</h3>
+      <p>Deformación proporcional al esfuerzo, recuperación total.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── SECTION 1.5 TAPERED BAR ── -->
+<section class="section fade-in" id="s5">
+  <div class="section-header">
+    <span class="section-num">1.5</span>
+    <h2>Elongación de Barra Cónica</h2>
+  </div>
+  <p>Una barra que va de diámetro d₁ (extremo mayor) a d₂ (extremo menor) bajo carga axial P. El diámetro varía linealmente: <span class="mono hl-blue">dₓ = d₁ − kx</span> donde k = (d₁−d₂)/L.</p>
+
+  <!-- Tapered bar SVG -->
+  <div class="viz-wrap">
+    <svg viewBox="0 0 520 160" style="width:100%">
+      <defs>
+        <marker id="ah2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#3b82f6"/></marker>
+        <marker id="ahl2" markerWidth="8" markerHeight="8" refX="2" refY="3" orient="auto"><path d="M8,0 L8,6 L0,3 z" fill="#3b82f6"/></marker>
+      </defs>
+      <!-- taper shape -->
+      <polygon points="120,30 380,60 380,100 120,130" fill="#1f2937" stroke="#30363d" stroke-width="1.5"/>
+      <!-- d1 label -->
+      <line x1="115" y1="30" x2="115" y2="130" stroke="#8b949e" stroke-width="1" stroke-dasharray="3,3"/>
+      <text x="78" y="85" fill="#f59e0b" font-size="11" font-family="JetBrains Mono">d₁</text>
+      <!-- d2 label -->
+      <line x1="385" y1="60" x2="385" y2="100" stroke="#8b949e" stroke-width="1" stroke-dasharray="3,3"/>
+      <text x="390" y="85" fill="#f59e0b" font-size="11" font-family="JetBrains Mono">d₂</text>
+      <!-- P arrows -->
+      <line x1="50" y1="80" x2="112" y2="80" stroke="#3b82f6" stroke-width="2.5" marker-end="url(#ah2)"/>
+      <text x="28" y="85" fill="#3b82f6" font-size="13" font-family="JetBrains Mono" font-weight="bold">P</text>
+      <line x1="460" y1="80" x2="388" y2="80" stroke="#3b82f6" stroke-width="2.5" marker-end="url(#ahl2)"/>
+      <text x="464" y="85" fill="#3b82f6" font-size="13" font-family="JetBrains Mono" font-weight="bold">P</text>
+      <!-- L label -->
+      <line x1="120" y1="145" x2="380" y2="145" stroke="#30363d" stroke-width="1"/>
+      <text x="220" y="158" fill="#8b949e" font-size="11" font-family="JetBrains Mono">L</text>
+      <!-- dx strip -->
+      <rect x="225" y="45" width="12" height="70" fill="none" stroke="#10b981" stroke-width="1.5" stroke-dasharray="3,2"/>
+      <text x="228" y="130" fill="#10b981" font-size="9" font-family="JetBrains Mono">dx</text>
+    </svg>
+  </div>
+
+  <div class="formula" data-label="Elongación Total (Eq. 1.8)">
+    <div class="main-eq">δL = 4PL / (π · E · d₁ · d₂)</div>
+    <div class="units">Válido para barra cónica circular de diámetros d₁ y d₂</div>
+  </div>
+
+  <div class="key-point"><div class="dot"></div><p>Si d₁ = d₂ = d (barra uniforme), la fórmula se reduce a δL = PL/(AE), idéntica a la sección 1.3.</p></div>
+
+  <div class="example">
+    <div class="example-header" onclick="toggleEx(this)">
+      <span class="ex-num">EJ 1.7</span>
+      <h4>Barra cónica: d₁=40 mm, d₂=15 mm, L=400 mm, P=80 kN</h4>
+      <span class="toggle">▼</span>
+    </div>
+    <div class="example-body">
+      <div class="given"><strong>Datos</strong> P = 80 kN | L = 400 mm | d₁ = 40 mm | d₂ = 15 mm | E = 200 GPa = 2×10⁵ N/mm²</div>
+      <div class="solution-step">
+        <span class="mono">δL = 4PL / (π·E·d₁·d₂)</span>
+      </div>
+      <div class="solution-step">
+        <span class="mono">δL = (4 × 80,000 × 400) / (π × 2×10⁵ × 40 × 15)</span>
+      </div>
+      <div class="answer-box"><strong>δL = 0.3397 mm</strong></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── SECTION 1.6 SELF WEIGHT ── -->
+<section class="section fade-in" id="s6">
+  <div class="section-header">
+    <span class="section-num">1.6</span>
+    <h2>Extensión por Peso Propio</h2>
+  </div>
+  <p>En barras largas suspendidas verticalmente, su propio peso genera esfuerzo que varía con la distancia desde el extremo libre.</p>
+  <div class="formula" data-label="Elongación por peso propio">
+    <div class="main-eq">δL = ρgL² / (2E) &nbsp;=&nbsp; WL / (2AE)</div>
+    <div class="units">ρ = densidad [kg/m³] · g = 9.81 m/s² · L = longitud · W = peso total</div>
+  </div>
+  <div class="key-point"><div class="dot"></div><p>La elongación por peso propio es la <strong>mitad</strong> de la que produciría el peso total como carga concentrada en el extremo libre.</p></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── SECTION 1.7 SUPERPOSITION ── -->
+<section class="section fade-in" id="s7">
+  <div class="section-header">
+    <span class="section-num">1.7</span>
+    <h2>Principio de Superposición</h2>
+  </div>
+  <p>Si varios efectos actúan simultáneamente sobre un cuerpo elástico, el efecto total es la suma algebraica de los efectos individuales, siempre que la respuesta sea <strong>lineal</strong>.</p>
+  <div class="formula" data-label="Superposición">
+    <div class="main-eq">δL_total = Σ δLᵢ = Σ (Pᵢ Lᵢ) / (Aᵢ Eᵢ)</div>
+  </div>
+  <div class="key-point"><div class="dot"></div><p>Condición: el material opera dentro del <strong>rango elástico</strong> (σ ≤ límite elástico).</p></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── SECTION 1.8 VARYING CROSS-SECTION ── -->
+<section class="section fade-in" id="s8">
+  <div class="section-header">
+    <span class="section-num">1.8</span>
+    <h2>Esfuerzos en Barras de Sección Variable</h2>
+  </div>
+  <p>Una barra con varios segmentos de diferente sección transversal, cada uno con su propia área y posiblemente su propio material, se analiza con el principio de superposición.</p>
+
+  <div class="viz-wrap">
+    <svg viewBox="0 0 560 120" style="width:100%">
+      <!-- segment 1 -->
+      <rect x="80" y="35" width="120" height="50" rx="3" fill="#1f2937" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="120" y="68" fill="#3b82f6" font-size="10" font-family="JetBrains Mono">A₁, L₁</text>
+      <!-- segment 2 -->
+      <rect x="200" y="45" width="120" height="30" rx="3" fill="#1f2937" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="240" y="63" fill="#f59e0b" font-size="10" font-family="JetBrains Mono">A₂, L₂</text>
+      <!-- segment 3 -->
+      <rect x="320" y="25" width="120" height="70" rx="3" fill="#1f2937" stroke="#10b981" stroke-width="1.5"/>
+      <text x="355" y="63" fill="#10b981" font-size="10" font-family="JetBrains Mono">A₃, L₃</text>
+      <!-- P arrows -->
+      <defs><marker id="ah3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#8b5cf6"/></marker></defs>
+      <line x1="30" y1="60" x2="75" y2="60" stroke="#8b5cf6" stroke-width="2.5" marker-end="url(#ah3)"/>
+      <text x="10" y="65" fill="#8b5cf6" font-size="12" font-family="JetBrains Mono">P</text>
+      <line x1="500" y1="60" x2="445" y2="60" stroke="#8b5cf6" stroke-width="2.5" marker-end="url(#ah3)" transform="rotate(180,472,60)"/>
+      <text x="504" y="65" fill="#8b5cf6" font-size="12" font-family="JetBrains Mono">P</text>
+      <!-- formula -->
+      <text x="90" y="110" fill="#8b949e" font-size="10" font-family="JetBrains Mono">δL = P(L₁/A₁E₁ + L₂/A₂E₂ + L₃/A₃E₃)</text>
+    </svg>
+  </div>
+
+  <div class="formula" data-label="Deformación Total (Eq. 1.14)">
+    <div class="main-eq">δL = Σ (Pᵢ Lᵢ) / (Aᵢ Eᵢ)</div>
+    <div class="units">Cada segmento aporta su elongación o acortamiento</div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── SECTION 1.9 COMPOSITE BARS ── -->
+<section class="section fade-in" id="s9">
+  <div class="section-header">
+    <span class="section-num">1.9</span>
+    <h2>Esfuerzos en Barras Compuestas</h2>
+  </div>
+  <p>Una barra compuesta une dos o más materiales en paralelo (ej: núcleo de cobre rodeado de acero). Todos los materiales se deforman la misma cantidad → <strong>compatibilidad</strong>.</p>
+
+  <div class="formula" data-label="Compatibilidad">
+    <div class="main-eq">ε₁ = ε₂ &nbsp;→&nbsp; σ₁/E₁ = σ₂/E₂</div>
+  </div>
+  <div class="formula" data-label="Equilibrio">
+    <div class="main-eq">P = σ₁A₁ + σ₂A₂</div>
+    <div class="units">La carga total es la suma de cargas en cada material</div>
+  </div>
+
+  <div class="key-point"><div class="dot"></div><p>El material con mayor módulo E soporta mayor esfuerzo. La relación de esfuerzos es igual a la relación de módulos: σ₁/σ₂ = E₁/E₂.</p></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── SECTION 1.10 SHEAR ── -->
+<section class="section fade-in" id="s10">
+  <div class="section-header">
+    <span class="section-num">1.10</span>
+    <h2>Esfuerzo Cortante, Deformación por Corte y Módulo G</h2>
+  </div>
+
+  <p>El <span class="hl-yellow">esfuerzo cortante (τ)</span> actúa <em>paralelo</em> al plano de la sección, a diferencia del esfuerzo normal que actúa perpendicular.</p>
+
+  <div class="viz-wrap">
+    <svg viewBox="0 0 500 180" style="width:100%">
+      <!-- block -->
+      <rect x="150" y="50" width="200" height="80" fill="#1f2937" stroke="#30363d" stroke-width="1.5"/>
+      <!-- deformed block (ghost) -->
+      <polygon points="160,50 350,50 360,130 170,130" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,3"/>
+      <!-- shear arrows top -->
+      <defs><marker id="shear-r" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#f59e0b"/></marker></defs>
+      <line x1="150" y1="42" x2="330" y2="42" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#shear-r)"/>
+      <text x="205" y="36" fill="#f59e0b" font-size="11" font-family="JetBrains Mono">V (corte)</text>
+      <!-- shear arrows bottom -->
+      <line x1="350" y1="138" x2="170" y2="138" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#shear-r)" transform="rotate(180,260,138)"/>
+      <!-- phi angle -->
+      <path d="M 150,130 L 150,90 A 40,40 0 0,1 170,115" fill="none" stroke="#8b5cf6" stroke-width="1.5"/>
+      <text x="112" y="105" fill="#8b5cf6" font-size="12" font-family="JetBrains Mono">φ</text>
+      <!-- labels -->
+      <text x="220" y="96" fill="#e6edf3" font-size="12" font-family="JetBrains Mono">τ = V/A</text>
+      <text x="40" y="165" fill="#8b949e" font-size="10" font-family="JetBrains Mono">Deformación angular φ (shear strain γ)</text>
+      <!-- G formula -->
+      <text x="330" y="165" fill="#8b949e" font-size="10" font-family="JetBrains Mono">τ = G·γ</text>
+    </svg>
+  </div>
+
+  <div class="formula" data-label="Ley de Hooke en Corte">
+    <div class="main-eq">τ = G · γ</div>
+    <div class="units">τ = esfuerzo cortante [N/mm²] · G = módulo de rigidez · γ = distorsión angular [rad]</div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">✂️</div>
+      <h3>Esfuerzo Cortante</h3>
+      <p>τ = V / A · Actúa paralelo al plano de la sección transversal.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📐</div>
+      <h3>Deformación Angular γ</h3>
+      <p>Cambio en el ángulo recto del bloque bajo corte. γ = τ / G.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔧</div>
+      <h3>Módulo de Rigidez G</h3>
+      <p>Resistencia al corte del material. Acero: ~80 GPa. Siempre G &lt; E.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── SECTION 1.11 COMPLEMENTARY SHEAR ── -->
+<section class="section fade-in" id="s11">
+  <div class="section-header">
+    <span class="section-num">1.11</span>
+    <h2>Esfuerzo Cortante Complementario</h2>
+  </div>
+  <p>Para garantizar el <strong>equilibrio rotacional</strong> de cualquier elemento infinitesimal, cada esfuerzo cortante τ en un plano debe estar acompañado de un esfuerzo cortante igual en el plano perpendicular.</p>
+  <div class="viz-wrap">
+    <svg viewBox="0 0 320 200" style="width:100%;max-width:320px;margin:0 auto;display:block">
+      <!-- element -->
+      <rect x="90" y="50" width="140" height="100" fill="#1f2937" stroke="#30363d" stroke-width="1.5"/>
+      <defs>
+        <marker id="tau1" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0,0 L0,7 L7,3.5 z" fill="#f59e0b"/></marker>
+        <marker id="tau2" markerWidth="7" markerHeight="7" refX="2" refY="3.5" orient="auto-start-reverse"><path d="M0,0 L0,7 L7,3.5 z" fill="#ef4444"/></marker>
+      </defs>
+      <!-- top arrow right -->
+      <line x1="110" y1="42" x2="210" y2="42" stroke="#f59e0b" stroke-width="2" marker-end="url(#tau1)"/>
+      <text x="145" y="36" fill="#f59e0b" font-size="10" font-family="JetBrains Mono">τ</text>
+      <!-- bottom arrow left -->
+      <line x1="210" y1="158" x2="110" y2="158" stroke="#f59e0b" stroke-width="2" marker-end="url(#tau1)" transform="rotate(180,160,158)"/>
+      <text x="145" y="170" fill="#f59e0b" font-size="10" font-family="JetBrains Mono">τ</text>
+      <!-- left arrow down -->
+      <line x1="82" y1="70" x2="82" y2="130" stroke="#ef4444" stroke-width="2" marker-end="url(#tau2)" transform="rotate(0)"/>
+      <text x="55" y="105" fill="#ef4444" font-size="10" font-family="JetBrains Mono">τ'</text>
+      <!-- right arrow up -->
+      <line x1="238" y1="130" x2="238" y2="70" stroke="#ef4444" stroke-width="2" marker-end="url(#tau2)" transform="rotate(180,238,100)"/>
+      <text x="242" y="105" fill="#ef4444" font-size="10" font-family="JetBrains Mono">τ'</text>
+      <!-- label -->
+      <text x="90" y="190" fill="#8b949e" font-size="10" font-family="JetBrains Mono">τ = τ' (iguales en magnitud)</text>
+    </svg>
+  </div>
+  <div class="key-point"><div class="dot" style="background:var(--accent2)"></div><p>Los esfuerzos cortantes complementarios son <strong>siempre iguales en magnitud</strong> e iguales en sentido de rotación del elemento.</p></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── SECTION 1.12 VOLUMETRIC STRAIN ── -->
+<section class="section fade-in" id="s12">
+  <div class="section-header">
+    <span class="section-num">1.12</span>
+    <h2>Esfuerzo Hidrostático y Deformación Volumétrica</h2>
+  </div>
+  <p>Cuando un cuerpo sólido está sometido a esfuerzos en las tres direcciones principales (σₓ, σᵧ, σᵤ), sufre un cambio de volumen.</p>
+  <div class="formula" data-label="Deformación Volumétrica">
+    <div class="main-eq">e_v = δV/V = εₓ + εᵧ + εᵤ</div>
+  </div>
+  <div class="formula" data-label="Para esfuerzo hidrostático isotrópico">
+    <div class="main-eq">e_v = 3σ(1−2ν) / E</div>
+    <div class="units">σ = esfuerzo en cada dirección · ν = razón de Poisson</div>
+  </div>
+  <div class="key-point"><div class="dot"></div><p>El <strong>Módulo Volumétrico K</strong> = E / [3(1−2ν)]. Relaciona la presión hidrostática con la deformación volumétrica.</p></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── SECTION 1.13 POISSON ── -->
+<section class="section fade-in" id="s13">
+  <div class="section-header">
+    <span class="section-num">1.13</span>
+    <h2>Razón de Poisson</h2>
+  </div>
+
+  <p>Cuando una barra se alarga axialmente, simultáneamente se contrae en las direcciones transversales. La <span class="hl-purple">razón de Poisson ν</span> cuantifica esta relación.</p>
+
+  <div class="formula" data-label="Razón de Poisson">
+    <div class="main-eq">ν = –(deformación lateral) / (deformación axial) = –εᵧ / εₓ</div>
+    <div class="units">Siempre positivo · típico: 0.25 – 0.35 · máximo teórico: 0.5 (incompresible)</div>
+  </div>
+
+  <!-- Interactive Poisson visualizer -->
+  <div class="viz-wrap">
+    <p style="font-size:.8rem;color:var(--text2);margin-bottom:10px;">Mueve el deslizador para aplicar carga. Observa la deformación transversal.</p>
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+      <label style="font-size:.8rem;color:var(--text2)">Deformación axial ε:</label>
+      <input type="range" id="poissonSlider" min="0" max="100" value="0" style="flex:1;min-width:120px">
+      <span id="poissonVal" class="mono" style="font-size:.85rem;color:var(--accent)">ε = 0%</span>
+    </div>
+    <canvas id="poissonCanvas" width="560" height="180"></canvas>
+    <p id="poissonInfo" style="font-size:.82rem;color:var(--text2);margin-top:10px;text-align:center"></p>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">🔩</div>
+      <h3>Acero</h3>
+      <p>ν ≈ 0.25–0.30. Balance entre rigidez axial y lateral.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🪨</div>
+      <h3>Concreto</h3>
+      <p>ν ≈ 0.15–0.20. Material frágil, poca expansión lateral.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🧲</div>
+      <h3>Caucho</h3>
+      <p>ν ≈ 0.50. Casi incompresible. Volumen constante bajo carga.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">✈️</div>
+      <h3>Aluminio</h3>
+      <p>ν ≈ 0.33. Buena relación peso/resistencia para aeronáutica.</p>
+    </div>
+  </div>
+
+  <h3 style="margin:24px 0 12px;font-size:1rem;">Deformaciones bajo carga triaxial</h3>
+  <div class="formula" data-label="Deformaciones generalizadas">
+    <div class="main-eq" style="font-size:.95rem">
+      εₓ = σₓ/E − ν(σᵧ + σᵤ)/E<br>
+      εᵧ = σᵧ/E − ν(σₓ + σᵤ)/E<br>
+      εᵤ = σᵤ/E − ν(σₓ + σᵧ)/E
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── SECTION 1.14 ELASTIC CONSTANTS ── -->
+<section class="section fade-in" id="s14">
+  <div class="section-header">
+    <span class="section-num">1.14</span>
+    <h2>Relaciones entre Constantes Elásticas E, G, K y ν</h2>
+  </div>
+
+  <p>Las cuatro constantes elásticas (E, G, K, ν) no son independientes. Cualquier dos de ellas determinan las otras dos para un material isótropo.</p>
+
+  <div class="rel-card">
+    <h4>Módulo de Young ↔ Módulo de Rigidez (Eq. 1.28)</h4>
+    <div class="eq">E = 2G(1 + ν)</div>
+  </div>
+  <div class="rel-card">
+    <h4>Módulo de Young ↔ Módulo Volumétrico (Eq. 1.29)</h4>
+    <div class="eq">E = 3K(1 − 2ν)</div>
+  </div>
+  <div class="rel-card">
+    <h4>E, G y K combinados</h4>
+    <div class="eq">E = 9KG / (3K + G)</div>
+  </div>
+  <div class="rel-card">
+    <h4>Razón de Poisson desde E, G</h4>
+    <div class="eq">ν = E/(2G) − 1</div>
+  </div>
+
+  <!-- Interactive elastic constants calculator -->
+  <div class="calc-box" style="margin-top:24px">
+    <div class="calc-title"><div class="icon">⚙️</div><h3>Calcula constantes elásticas</h3></div>
+    <div class="calc-grid">
+      <div class="input-group">
+        <label>E — Módulo de Young (GPa)</label>
+        <input type="number" id="eInput" value="200" placeholder="ej: 200">
+      </div>
+      <div class="input-group">
+        <label>ν — Razón de Poisson</label>
+        <input type="number" id="nuInput" value="0.3" step="0.01" min="0" max="0.5" placeholder="ej: 0.3">
+      </div>
+    </div>
+    <button class="calc-btn" onclick="calcElastic()">Calcular G y K</button>
+    <div class="calc-result" id="elasticResult">
+      <div class="result-grid">
+        <div class="result-item"><span class="val" id="gResult">—</span><span class="lbl">G (GPa)</span></div>
+        <div class="result-item"><span class="val" id="kResult">—</span><span class="lbl">K (GPa)</span></div>
+        <div class="result-item"><span class="val" id="eCheck">—</span><span class="lbl">Verificación E</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── SECTION 1.15 THERMAL STRESS ── -->
+<section class="section fade-in" id="s15">
+  <div class="section-header">
+    <span class="section-num">1.15</span>
+    <h2>Esfuerzos Térmicos</h2>
+  </div>
+
+  <p>Cuando la temperatura cambia, los materiales se expanden o contraen. Si los extremos están <strong>restringidos</strong>, se generan esfuerzos aunque no haya carga externa.</p>
+
+  <!-- Thermal visualizer -->
+  <div class="viz-wrap">
+    <p style="font-size:.8rem;color:var(--text2);margin-bottom:10px;">Temperatura de cambio ΔT:</p>
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+      <input type="range" id="tempSlider" min="0" max="100" value="0" style="flex:1;min-width:120px">
+      <span id="tempVal" class="mono" style="font-size:.9rem;color:var(--accent2)">ΔT = 0°C</span>
+    </div>
+    <div style="display:flex;gap:0;align-items:center;margin:16px 0">
+      <div class="temp-wall"></div>
+      <div class="temp-bar-wrap" id="tempBarWrap">
+        <div class="temp-bar-inner" id="tempBar" style="width:100%"></div>
+        <div class="temp-info" id="tempInfo"></div>
+      </div>
+      <div class="temp-wall"></div>
+    </div>
+    <div id="thermalResult" style="font-size:.85rem;color:var(--text2);margin-top:8px;text-align:center"></div>
+  </div>
+
+  <div class="formula" data-label="Deformación Térmica (Eq. 1.32)">
+    <div class="main-eq">δL = L · α · ΔT</div>
+    <div class="units">α = coeficiente de expansión térmica [°C⁻¹] · ΔT = cambio de temperatura</div>
+  </div>
+
+  <div class="formula" data-label="Esfuerzo Térmico (Eq. 1.34)">
+    <div class="main-eq">σ_térmica = E · α · ΔT</div>
+    <div class="units">Compresivo si ΔT &gt; 0 (expansión impedida). Tensil si ΔT &lt; 0.</div>
+  </div>
+
+  <div class="formula" data-label="Con apoyo que cede δ (Eq. 1.36)">
+    <div class="main-eq">σ = E · (L·α·ΔT − δ) / L</div>
+  </div>
+
+  <div class="key-point"><div class="dot" style="background:var(--accent4)"></div><p>Si se permite expansión libre → solo deformación, <strong>sin esfuerzo</strong>. Si está totalmente restringida → esfuerzo compresivo máximo E·α·ΔT.</p></div>
+
+  <div class="example">
+    <div class="example-header" onclick="toggleEx(this)">
+      <span class="ex-num">EJ 1.40</span>
+      <h4>Barra de acero restringida calentada de 20°C a 60°C</h4>
+      <span class="toggle">▼</span>
+    </div>
+    <div class="example-body">
+      <div class="given"><strong>Datos</strong> L=4 m | d=20 mm | α_s=12×10⁻⁶/°C | E_s=2×10⁵ N/mm² | ΔT=40°C</div>
+      <div class="solution-step">
+        <div class="step-label">① Expansión libre</div>
+        <span class="mono">δL = 4000 × 12×10⁻⁶ × 40 = <span class="hl-blue">1.92 mm</span></span>
+      </div>
+      <div class="solution-step">
+        <div class="step-label">② Caso (i): sin cedimiento</div>
+        <span class="mono">ε = 1.92/4000 = 0.00048<br>σ = 0.00048 × 2×10⁵ = <span class="hl-yellow">96 N/mm²</span><br>F = σ·A = 96 × π/4×(20²) = <span class="hl-green">30,144 N</span></span>
+      </div>
+      <div class="solution-step">
+        <div class="step-label">③ Caso (ii): cedimiento de 1 mm</div>
+        <span class="mono">Expansión impedida = 1.92 − 1.0 = 0.92 mm<br>σ = (0.92/4000) × 2×10⁵ = <span class="hl-purple">46 N/mm²</span><br>F = 14,444 N</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Composite bar thermal -->
+  <h3 style="margin:28px 0 12px;font-size:1rem;">1.15.1 Barra Compuesta Térmica</h3>
+  <p>Cuando dos materiales con diferentes α están unidos y se calienta el conjunto, el material con mayor α queda en compresión y el otro en tensión.</p>
+  <div class="formula" data-label="Compatibilidad térmica (Eq. 1.38)">
+    <div class="main-eq">ε_b + ε_s = (α_b − α_s) · ΔT</div>
+  </div>
+  <div class="key-point"><div class="dot" style="background:var(--accent3)"></div><p>El material con mayor α tiende a expandirse más → se ve comprimido por el otro material. El de menor α → se ve a tensión.</p></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── MASTER CALCULATOR ── -->
+<section class="section fade-in" id="calc">
+  <div class="section-header">
+    <span class="section-num">🧮</span>
+    <h2>Calculadora Universal</h2>
+  </div>
+
+  <div class="calc-box">
+    <div class="calc-title"><div class="icon">⚡</div><h3>Esfuerzo y Deformación</h3></div>
+    <div class="calc-grid">
+      <div class="input-group">
+        <label>Carga P (N)</label>
+        <input type="number" id="cP" placeholder="ej: 120000">
+      </div>
+      <div class="input-group">
+        <label>Área A (mm²)</label>
+        <input type="number" id="cA" placeholder="ej: 1000">
+      </div>
+      <div class="input-group">
+        <label>Longitud L (mm)</label>
+        <input type="number" id="cL" placeholder="ej: 1500">
+      </div>
+      <div class="input-group">
+        <label>Módulo E (N/mm²)</label>
+        <input type="number" id="cE" value="200000" placeholder="ej: 200000">
+      </div>
+    </div>
+    <button class="calc-btn" onclick="calcStress()">Calcular</button>
+    <div class="calc-result" id="stressResult">
+      <div class="result-grid">
+        <div class="result-item"><span class="val" id="rSigma">—</span><span class="lbl">σ (N/mm²)</span></div>
+        <div class="result-item"><span class="val" id="rEps">—</span><span class="lbl">ε (×10⁻⁴)</span></div>
+        <div class="result-item"><span class="val" id="rDL">—</span><span class="lbl">δL (mm)</span></div>
+        <div class="result-item"><span class="val" id="rKPa">—</span><span class="lbl">σ (MPa)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="calc-box" style="margin-top:16px">
+    <div class="calc-title"><div class="icon">🌡️</div><h3>Esfuerzo Térmico</h3></div>
+    <div class="calc-grid">
+      <div class="input-group">
+        <label>E (N/mm²)</label>
+        <input type="number" id="tE" value="200000">
+      </div>
+      <div class="input-group">
+        <label>α (×10⁻⁶ /°C)</label>
+        <input type="number" id="tA" value="12">
+      </div>
+      <div class="input-group">
+        <label>ΔT (°C)</label>
+        <input type="number" id="tDT" value="40">
+      </div>
+      <div class="input-group">
+        <label>Cedimiento δ (mm) — si aplica</label>
+        <input type="number" id="tDelta" value="0">
+      </div>
+      <div class="input-group">
+        <label>Longitud L (mm) — si δ &gt; 0</label>
+        <input type="number" id="tL" value="4000">
+      </div>
+    </div>
+    <button class="calc-btn" onclick="calcThermal()">Calcular Esfuerzo Térmico</button>
+    <div class="calc-result" id="thermalCalcResult">
+      <div class="result-grid">
+        <div class="result-item"><span class="val" id="tSigma">—</span><span class="lbl">σ_térmica (N/mm²)</span></div>
+        <div class="result-item"><span class="val" id="tDL2">—</span><span class="lbl">Expansión libre (mm)</span></div>
+        <div class="result-item"><span class="val" id="tEps">—</span><span class="lbl">Deformación térmica</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="calc-box" style="margin-top:16px">
+    <div class="calc-title"><div class="icon">🔺</div><h3>Barra Cónica</h3></div>
+    <div class="calc-grid">
+      <div class="input-group"><label>P (N)</label><input type="number" id="tpP" placeholder="ej: 80000"></div>
+      <div class="input-group"><label>L (mm)</label><input type="number" id="tpL" placeholder="ej: 400"></div>
+      <div class="input-group"><label>d₁ — diámetro mayor (mm)</label><input type="number" id="tpD1" placeholder="ej: 40"></div>
+      <div class="input-group"><label>d₂ — diámetro menor (mm)</label><input type="number" id="tpD2" placeholder="ej: 15"></div>
+      <div class="input-group"><label>E (N/mm²)</label><input type="number" id="tpE" value="200000"></div>
+    </div>
+    <button class="calc-btn" onclick="calcTaper()">Calcular Elongación Cónica</button>
+    <div class="calc-result" id="taperResult">
+      <div class="result-grid">
+        <div class="result-item"><span class="val" id="tpDL">—</span><span class="lbl">δL (mm)</span></div>
+        <div class="result-item"><span class="val" id="tpSigma1">—</span><span class="lbl">σ en d₁ (N/mm²)</span></div>
+        <div class="result-item"><span class="val" id="tpSigma2">—</span><span class="lbl">σ en d₂ (N/mm²)</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── QUIZ ── -->
+<section class="section fade-in" id="quiz">
+  <div class="section-header">
+    <span class="section-num">🧩</span>
+    <h2>Autoevaluación</h2>
+  </div>
+
+  <div id="quizContainer"></div>
+</section>
+
+</main>
+
+<script>
+// ─────────────────────────────────────────────
+// NAV
+// ─────────────────────────────────────────────
+function toggleNav() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// highlight active nav
+const navLinks = document.querySelectorAll('.sidebar a');
+const observer2 = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      const id = e.target.id;
+      const a = document.querySelector(`.sidebar a[href="#${id}"]`);
+      if(a) a.classList.add('active');
+    }
+  });
+}, {threshold:.3});
+document.querySelectorAll('.section[id]').forEach(s => observer2.observe(s));
+
+// close nav on link click
+navLinks.forEach(l => l.addEventListener('click', () => {
+  document.getElementById('sidebar').classList.remove('open');
+}));
+
+// ─────────────────────────────────────────────
+// SCROLL PROGRESS
+// ─────────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  const h = document.body.scrollHeight - window.innerHeight;
+  document.getElementById('progress').style.width = (window.scrollY/h*100)+'%';
+});
+
+// ─────────────────────────────────────────────
+// FADE IN
+// ─────────────────────────────────────────────
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, {threshold:.1});
+document.querySelectorAll('.fade-in').forEach(el => io.observe(el));
+
+// ─────────────────────────────────────────────
+// TYPE CANVAS (tension / compression)
+// ─────────────────────────────────────────────
+const typeCanvas = document.getElementById('typeCanvas');
+const typeCtx = typeCanvas.getContext('2d');
+let currentType = 'tension';
+
+function drawType(type) {
+  const ctx = typeCtx;
+  const W = typeCanvas.width, H = typeCanvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  const barColor = '#1f2937', barStroke = '#30363d';
+  const barX = 140, barW = W - 280, barH = 50, barY = H/2 - barH/2;
+
+  // deformed bar
+  if(type === 'tension') {
+    ctx.fillStyle = '#1a2535';
+    ctx.strokeStyle = '#3b82f6';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(barX-20,barY+5,barW+40,barH-10,3); ctx.fill(); ctx.stroke();
+    // original outline
+    ctx.strokeStyle = '#30363d'; ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.roundRect(barX,barY,barW,barH,3); ctx.stroke();
+    ctx.setLineDash([]);
+    // arrows
+    drawArrow(ctx, 70, H/2, 115, H/2, '#3b82f6', 'P →');
+    drawArrowLeft(ctx, W-70, H/2, W-115, H/2, '#3b82f6', '← P');
+    // label
+    ctx.fillStyle = '#3b82f6'; ctx.font = '13px JetBrains Mono';
+    ctx.fillText('Elongación +δL', W/2-60, H-8);
+    document.getElementById('typeDesc').innerHTML = '<strong style="color:#3b82f6">Tensión:</strong> La barra se alonga. σ_t = P/A (positivo). ε = +δL/L. Ejemplo: cable de grúa.';
+  } else {
+    ctx.fillStyle = '#251a1a';
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(barX+20,barY,barW-40,barH,3); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#30363d'; ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.roundRect(barX,barY,barW,barH,3); ctx.stroke();
+    ctx.setLineDash([]);
+    drawArrow(ctx, 70, H/2, 155, H/2, '#ef4444', 'P →');
+    drawArrowLeft(ctx, W-70, H/2, W-155, H/2, '#ef4444', '← P');
+    ctx.fillStyle = '#ef4444'; ctx.font = '13px JetBrains Mono';
+    ctx.fillText('Acortamiento –δL', W/2-68, H-8);
+    document.getElementById('typeDesc').innerHTML = '<strong style="color:#ef4444">Compresión:</strong> La barra se acorta. σ_c = P/A (negativo por convención). ε = –δL/L. Ejemplo: columna estructural.';
+  }
+}
+
+function drawArrow(ctx, x1,y1,x2,y2,color,lbl) {
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2,y2); ctx.lineTo(x2-10,y2-5); ctx.lineTo(x2-10,y2+5); ctx.closePath(); ctx.fill();
+}
+function drawArrowLeft(ctx,x1,y1,x2,y2,color,lbl) {
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2,y2); ctx.lineTo(x2+10,y2-5); ctx.lineTo(x2+10,y2+5); ctx.closePath(); ctx.fill();
+}
+
+function showType(type, btn) {
+  currentType = type;
+  document.querySelectorAll('.type-tab').forEach(t => { t.className = 'type-tab'; });
+  btn.className = 'type-tab active-' + type;
+  drawType(type);
+}
+
+drawType('tension');
+document.getElementById('typeDesc').innerHTML = '<strong style="color:#3b82f6">Tensión:</strong> La barra se alonga. σ_t = P/A (positivo). ε = +δL/L. Ejemplo: cable de grúa.';
+
+// ─────────────────────────────────────────────
+// MATERIAL BARS
+// ─────────────────────────────────────────────
+const materials = [
+  {name:'Acero',    E:205, color:'#3b82f6'},
+  {name:'Hierro F.',E:105, color:'#6366f1'},
+  {name:'Bronce',   E:115, color:'#f59e0b'},
+  {name:'Latón',    E:105, color:'#f97316'},
+  {name:'Aluminio', E:69,  color:'#10b981'},
+];
+const maxE = 210;
+const container = document.getElementById('matBars');
+materials.forEach(m => {
+  const row = document.createElement('div'); row.className='mat-bar';
+  row.innerHTML = `<label>${m.name}</label>
+    <div class="mat-bar-track">
+      <div class="mat-bar-fill" style="background:${m.color};width:0%" data-w="${(m.E/maxE*100).toFixed(0)}">
+        ${m.E} GPa
+      </div>
+    </div>
+    <span class="e-val">${m.E} GPa</span>`;
+  container.appendChild(row);
+});
+setTimeout(() => {
+  document.querySelectorAll('.mat-bar-fill').forEach(el => {
+    el.style.width = el.dataset.w + '%';
+  });
+},400);
+
+// ─────────────────────────────────────────────
+// STRESS-STRAIN DIAGRAM
+// ─────────────────────────────────────────────
+const ssCanvas = document.getElementById('ssCanvas');
+const ssCtx = ssCanvas.getContext('2d');
+
+const points = [
+  {x:0,   y:0,   label:'O','desc':'Origen: sin carga, sin deformación.'},
+  {x:0.12,y:0.42,label:'A','desc':'A — Límite Proporcional: Hooke aplica, relación lineal σ-ε. La pendiente = Módulo E.'},
+  {x:0.14,y:0.44,label:'B','desc':'B — Límite Elástico: máximo esfuerzo recuperable. Más allá → deformación permanente.'},
+  {x:0.22,y:0.46,label:'C','desc':'C — Fluencia Superior: inicio de la zona plástica. Caída repentina en la carga.'},
+  {x:0.30,y:0.40,label:'D','desc':'D — Fluencia Inferior: gran deformación a esfuerzo casi constante.'},
+  {x:0.72,y:0.72,label:'E','desc':'E — Resistencia Última: esfuerzo máximo. Material endurecido por deformación (strain hardening).'},
+  {x:0.85,y:0.55,label:'F','desc':'F — Fractura: rotura del material. Para acero dúctil: fractura en copa y cono.'},
+];
+
+function drawSS() {
+  const ctx = ssCtx;
+  const W = ssCanvas.width, H = ssCanvas.height;
+  const PAD = {l:60,r:30,t:30,b:50};
+  const gW = W-PAD.l-PAD.r, gH = H-PAD.t-PAD.b;
+  ctx.clearRect(0,0,W,H);
+
+  // grid
+  ctx.strokeStyle = '#1f2937'; ctx.lineWidth=1;
+  for(let i=1;i<6;i++){
+    ctx.beginPath(); ctx.moveTo(PAD.l,PAD.t+gH*i/6); ctx.lineTo(PAD.l+gW,PAD.t+gH*i/6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(PAD.l+gW*i/6,PAD.t); ctx.lineTo(PAD.l+gW*i/6,PAD.t+gH); ctx.stroke();
+  }
+
+  // axes
+  ctx.strokeStyle = '#30363d'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(PAD.l,PAD.t); ctx.lineTo(PAD.l,PAD.t+gH); ctx.lineTo(PAD.l+gW,PAD.t+gH); ctx.stroke();
+  ctx.fillStyle='#8b949e'; ctx.font='12px Inter';
+  ctx.fillText('Deformación ε →', PAD.l+gW/2-50, H-10);
+  ctx.save(); ctx.translate(16, PAD.t+gH/2+30); ctx.rotate(-Math.PI/2);
+  ctx.fillText('Esfuerzo σ →', 0,0); ctx.restore();
+
+  // map to canvas
+  function toX(fx){ return PAD.l + fx*gW; }
+  function toY(fy){ return PAD.t + gH - fy*gH; }
+
+  // curve
+  ctx.beginPath();
+  ctx.moveTo(toX(0),toY(0));
+  ctx.lineTo(toX(0.12),toY(0.42));
+  ctx.quadraticCurveTo(toX(0.18),toY(0.45),toX(0.22),toY(0.46));
+  ctx.lineTo(toX(0.30),toY(0.40));
+  ctx.quadraticCurveTo(toX(0.50),toY(0.52),toX(0.72),toY(0.72));
+  ctx.quadraticCurveTo(toX(0.79),toY(0.65),toX(0.85),toY(0.55));
+
+  const grad = ctx.createLinearGradient(toX(0),0,toX(0.85),0);
+  grad.addColorStop(0,'#3b82f6');
+  grad.addColorStop(0.2,'#6366f1');
+  grad.addColorStop(0.45,'#f59e0b');
+  grad.addColorStop(0.75,'#8b5cf6');
+  grad.addColorStop(1,'#ef4444');
+  ctx.strokeStyle=grad; ctx.lineWidth=3; ctx.stroke();
+
+  // labels
+  const colors = ['#8b949e','#3b82f6','#10b981','#f59e0b','#f59e0b','#8b5cf6','#ef4444'];
+  points.forEach((p,i) => {
+    const cx=toX(p.x), cy=toY(p.y);
+    ctx.beginPath(); ctx.arc(cx,cy,6,0,Math.PI*2);
+    ctx.fillStyle=colors[i]; ctx.fill();
+    ctx.strokeStyle='#0d1117'; ctx.lineWidth=2; ctx.stroke();
+    ctx.fillStyle=colors[i]; ctx.font='bold 12px JetBrains Mono';
+    ctx.fillText(p.label,cx+8,cy-6);
+  });
+}
+drawSS();
+
+ssCanvas.addEventListener('click', (e) => {
+  const rect = ssCanvas.getBoundingClientRect();
+  const mx = (e.clientX-rect.left)*(ssCanvas.width/rect.width);
+  const my = (e.clientY-rect.top)*(ssCanvas.height/rect.height);
+  const PAD={l:60,r:30,t:30,b:50};
+  const gW=ssCanvas.width-PAD.l-PAD.r, gH=ssCanvas.height-PAD.t-PAD.b;
+  let closest=null, minD=999;
+  points.forEach(p=>{
+    const cx=PAD.l+p.x*gW, cy=PAD.t+gH-p.y*gH;
+    const d=Math.hypot(mx-cx,my-cy);
+    if(d<minD){minD=d;closest=p;}
+  });
+  if(closest && minD<40) {
+    document.getElementById('ssInfo').innerHTML =
+      `<strong style="color:#3b82f6">Punto ${closest.label}:</strong> ${closest.desc}`;
+  }
+});
+
+// ─────────────────────────────────────────────
+// POISSON VISUALIZER
+// ─────────────────────────────────────────────
+const poissonCanvas = document.getElementById('poissonCanvas');
+const pCtx = poissonCanvas.getContext('2d');
+const nu = 0.3;
+
+document.getElementById('poissonSlider').addEventListener('input', function() {
+  drawPoisson(this.value/100);
+  document.getElementById('poissonVal').textContent = `ε = ${(this.value/10).toFixed(1)}%`;
+});
+
+function drawPoisson(eps) {
+  const ctx = pCtx;
+  const W=poissonCanvas.width, H=poissonCanvas.height;
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2, cy=H/2;
+  const baseW=200, baseH=80;
+  const dW = baseW*(1+eps);
+  const dH = baseH*(1-nu*eps);
+
+  // original
+  ctx.strokeStyle='#30363d'; ctx.lineWidth=1.5; ctx.setLineDash([4,3]);
+  ctx.strokeRect(cx-baseW/2, cy-baseH/2, baseW, baseH);
+  ctx.setLineDash([]);
+
+  // deformed
+  const grad2=ctx.createLinearGradient(cx-dW/2,0,cx+dW/2,0);
+  grad2.addColorStop(0,'#1e3a5f'); grad2.addColorStop(1,'#1f2937');
+  ctx.fillStyle=grad2;
+  ctx.strokeStyle='#3b82f6'; ctx.lineWidth=2;
+  ctx.fillRect(cx-dW/2,cy-dH/2,dW,dH);
+  ctx.strokeRect(cx-dW/2,cy-dH/2,dW,dH);
+
+  // arrows axial
+  if(eps>0) {
+    ctx.fillStyle='#3b82f6'; ctx.font='11px JetBrains Mono';
+    ctx.fillText(`ε_axial = +${(eps*10).toFixed(1)}%`, cx-45, cy+dH/2+18);
+    ctx.fillStyle='#ef4444';
+    ctx.fillText(`ε_lateral = -${(nu*eps*10).toFixed(1)}%`, cx-52, cy-dH/2-6);
+  }
+
+  // dim lines
+  ctx.strokeStyle='#8b949e'; ctx.lineWidth=1; ctx.setLineDash([2,2]);
+  ctx.beginPath(); ctx.moveTo(cx-dW/2,cy+dH/2+28); ctx.lineTo(cx+dW/2,cy+dH/2+28); ctx.stroke();
+  ctx.setLineDash([]);
+
+  document.getElementById('poissonInfo').innerHTML =
+    eps > 0
+    ? `ν = ${nu} &nbsp;|&nbsp; Deformación axial: <span style="color:#3b82f6">+${(eps*10).toFixed(1)}%</span> &nbsp;|&nbsp; Contracción lateral: <span style="color:#ef4444">-${(nu*eps*10).toFixed(1)}%</span>`
+    : 'Mueve el deslizador para ver el efecto Poisson en acción.';
+}
+drawPoisson(0);
+
+// ─────────────────────────────────────────────
+// THERMAL SLIDER
+// ─────────────────────────────────────────────
+const alpha = 12e-6, E_steel=200000, L_base=4000;
+document.getElementById('tempSlider').addEventListener('input', function(){
+  const dt = this.value;
+  document.getElementById('tempVal').textContent = `ΔT = ${dt}°C`;
+  const dL = L_base*alpha*dt;
+  const sig = E_steel*alpha*dt;
+  const pct = Math.min(dL/L_base*500,15);
+  document.getElementById('tempBar').style.width = `${100+pct}%`;
+  document.getElementById('thermalResult').innerHTML =
+    `Expansión libre: <span style="color:#f59e0b;font-family:monospace">${dL.toFixed(3)} mm</span> &nbsp;|&nbsp;
+     Esfuerzo (restringida): <span style="color:#ef4444;font-family:monospace">${sig.toFixed(1)} N/mm²</span>`;
+});
+
+// ─────────────────────────────────────────────
+// EXAMPLE TOGGLE
+// ─────────────────────────────────────────────
+function toggleEx(header) {
+  header.classList.toggle('open');
+  header.nextElementSibling.classList.toggle('open');
+}
+
+// ─────────────────────────────────────────────
+// CALCULATORS
+// ─────────────────────────────────────────────
+function calcStress() {
+  const P=+document.getElementById('cP').value;
+  const A=+document.getElementById('cA').value;
+  const L=+document.getElementById('cL').value;
+  const E=+document.getElementById('cE').value;
+  if(!P||!A) return;
+  const sigma=P/A, eps=E?sigma/E:0, dL=L&&E?P*L/(A*E):0;
+  document.getElementById('rSigma').textContent=sigma.toFixed(3);
+  document.getElementById('rEps').textContent=(eps*1e4).toFixed(4);
+  document.getElementById('rDL').textContent=dL.toFixed(4);
+  document.getElementById('rKPa').textContent=(sigma/1).toFixed(2);
+  document.getElementById('stressResult').classList.add('show');
+}
+
+function calcThermal() {
+  const E=+document.getElementById('tE').value;
+  const a=+document.getElementById('tA').value*1e-6;
+  const dt=+document.getElementById('tDT').value;
+  const dlt=+document.getElementById('tDelta').value;
+  const L=+document.getElementById('tL').value||1;
+  const epsT=a*dt;
+  const freeDL=L*epsT;
+  let sig;
+  if(dlt>0) sig=E*(L*epsT-dlt)/L;
+  else sig=E*epsT;
+  document.getElementById('tSigma').textContent=sig.toFixed(2);
+  document.getElementById('tDL2').textContent=freeDL.toFixed(4);
+  document.getElementById('tEps').textContent=epsT.toExponential(3);
+  document.getElementById('thermalCalcResult').classList.add('show');
+}
+
+function calcTaper() {
+  const P=+document.getElementById('tpP').value;
+  const L=+document.getElementById('tpL').value;
+  const d1=+document.getElementById('tpD1').value;
+  const d2=+document.getElementById('tpD2').value;
+  const E=+document.getElementById('tpE').value;
+  if(!P||!L||!d1||!d2||!E) return;
+  const dL = 4*P*L/(Math.PI*E*d1*d2);
+  const A1=Math.PI/4*d1**2, A2=Math.PI/4*d2**2;
+  document.getElementById('tpDL').textContent=dL.toFixed(4);
+  document.getElementById('tpSigma1').textContent=(P/A1).toFixed(2);
+  document.getElementById('tpSigma2').textContent=(P/A2).toFixed(2);
+  document.getElementById('taperResult').classList.add('show');
+}
+
+function calcElastic() {
+  const E=+document.getElementById('eInput').value;
+  const nu=+document.getElementById('nuInput').value;
+  const G=E/(2*(1+nu));
+  const K=E/(3*(1-2*nu));
+  const Echk=2*G*(1+nu);
+  document.getElementById('gResult').textContent=G.toFixed(2);
+  document.getElementById('kResult').textContent=K.toFixed(2);
+  document.getElementById('eCheck').textContent=Echk.toFixed(2);
+  document.getElementById('elasticResult').classList.add('show');
+}
+
+// ─────────────────────────────────────────────
+// QUIZ
+// ─────────────────────────────────────────────
+const quizData = [
+  {
+    q:'¿Qué representa el Módulo de Young (E)?',
+    opts:['La resistencia última del material','La relación σ/ε dentro del límite elástico','El esfuerzo en la fractura','La razón de deformación lateral a axial'],
+    ans:1,
+    exp:'E = σ/ε es la pendiente de la parte lineal del diagrama σ-ε (Ley de Hooke). Mide la rigidez del material.'
+  },
+  {
+    q:'Una barra de acero (E=200 GPa) tiene A=500 mm² y L=1 m. Si P=100 kN, ¿cuánto se alarga?',
+    opts:['0.5 mm','1.0 mm','2.0 mm','0.25 mm'],
+    ans:1,
+    exp:'δL = PL/(AE) = (100,000 × 1000)/(500 × 200,000) = 1.0 mm ✓'
+  },
+  {
+    q:'La razón de Poisson ν = 0.5 implica que el material es:',
+    opts:['Perfectamente rígido','Incompresible (volumen constante)','Muy frágil','Perfectamente elástico'],
+    ans:1,
+    exp:'Con ν = 0.5: e_v = 3σ(1–2×0.5)/E = 0. El volumen no cambia → material incompresible (ej: caucho).'
+  },
+  {
+    q:'Si una barra de acero (α=12×10⁻⁶/°C, E=200 GPa) está totalmente restringida y sube ΔT=50°C, el esfuerzo es:',
+    opts:['120 MPa','96 MPa','60 MPa','240 MPa'],
+    ans:0,
+    exp:'σ = E·α·ΔT = 200,000 × 12×10⁻⁶ × 50 = 120 N/mm² = 120 MPa (compresivo)'
+  },
+  {
+    q:'¿Cuál de estas relaciones entre constantes elásticas es correcta?',
+    opts:['E = 2G(1 − ν)','E = 2G(1 + ν)','E = G(1 + 2ν)','G = 3K(1 − 2ν)'],
+    ans:1,
+    exp:'E = 2G(1 + ν) es la relación fundamental. Por ej: acero E=200 GPa, G≈77 GPa, ν≈0.30 → 2×77×1.3 ≈ 200 ✓'
+  },
+  {
+    q:'En una barra cónica de d₁=30 mm, d₂=10 mm, L=500 mm, P=50 kN, E=200 GPa, ¿cuál es la elongación?',
+    opts:['0.177 mm','0.053 mm','0.354 mm','1.06 mm'],
+    ans:0,
+    exp:'δL = 4PL/(π·E·d₁·d₂) = 4×50000×500/(π×200000×30×10) = 0.1768 ≈ 0.177 mm'
+  },
+  {
+    q:'El principio de superposición requiere que:',
+    opts:['El material sea frágil','La respuesta sea lineal (dentro del límite elástico)','Haya solo una carga','Las cargas sean iguales'],
+    ans:1,
+    exp:'La superposición solo es válida cuando la relación carga-deformación es lineal, es decir, dentro del rango elástico.'
+  },
+];
+
+const qContainer = document.getElementById('quizContainer');
+quizData.forEach((q,qi)=>{
+  const div=document.createElement('div'); div.className='quiz-box';
+  div.innerHTML=`<div class="quiz-q">${qi+1}. ${q.q}</div>
+    <div class="quiz-opts">${q.opts.map((o,i)=>`<button class="quiz-opt" onclick="answerQuiz(this,${qi},${i})">${o}</button>`).join('')}</div>
+    <div class="quiz-feedback" id="qfb${qi}"></div>`;
+  qContainer.appendChild(div);
+});
+
+function answerQuiz(btn, qi, chosen) {
+  const q=quizData[qi];
+  const opts=btn.parentElement.querySelectorAll('.quiz-opt');
+  opts.forEach((o,i)=>{
+    o.disabled=true;
+    if(i===q.ans) o.classList.add('correct');
+    else if(i===chosen && chosen!==q.ans) o.classList.add('wrong');
+  });
+  const fb=document.getElementById('qfb'+qi);
+  fb.innerHTML=`<span style="color:${chosen===q.ans?'#10b981':'#ef4444'}">${chosen===q.ans?'✅ ¡Correcto!':'❌ Incorrecto.'}</span> ${q.exp}`;
+  fb.classList.add('show');
+}
+
+// ─────────────────────────────────────────────
+// roundRect polyfill
+// ─────────────────────────────────────────────
+if(!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
+    this.beginPath();
+    this.moveTo(x+r,y);this.lineTo(x+w-r,y);this.quadraticCurveTo(x+w,y,x+w,y+r);
+    this.lineTo(x+w,y+h-r);this.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    this.lineTo(x+r,y+h);this.quadraticCurveTo(x,y+h,x,y+h-r);
+    this.lineTo(x,y+r);this.quadraticCurveTo(x,y,x+r,y);
+    this.closePath();
+  };
+}
+</script>
+</body>
+</html>

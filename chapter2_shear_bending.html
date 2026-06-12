@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capítulo 2 — Fuerza Cortante y Momento Flector</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@700;900&display=swap');
+
+:root {
+  --bg:#0a0f1a; --surface:#0f172a; --surface2:#1e293b; --surface3:#162032;
+  --border:#1e3a5f; --border2:#2d4a6e;
+  --accent:#0ea5e9; --accent2:#f97316; --accent3:#22c55e;
+  --accent4:#ef4444; --accent5:#a855f7; --accent6:#eab308;
+  --text:#e2e8f0; --text2:#94a3b8; --text3:#cbd5e1;
+  --sfd:#0ea5e9; --bmd:#f97316; --reaction:#22c55e; --load:#ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:15px;line-height:1.75;overflow-x:hidden}
+
+/* PROGRESS */
+#prog{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent5));width:0;z-index:999;transition:width .1s}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 20px;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;overflow:hidden}
+.hero-beam{position:absolute;bottom:30%;left:5%;right:5%;height:8px;background:linear-gradient(90deg,transparent,var(--border2),var(--border2),transparent);border-radius:4px}
+.hero-support{position:absolute;bottom:calc(30% - 20px)}
+.hero-support.left{left:8%}
+.hero-support.right{right:8%}
+.hero-triangle{width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-bottom:22px solid var(--border2)}
+.hero-load{position:absolute;bottom:calc(30% + 8px)}
+.hero-load svg{opacity:.4}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(14,165,233,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(14,165,233,.04) 1px,transparent 1px);background-size:36px 36px}
+.hero-badge{background:rgba(14,165,233,.12);border:1px solid rgba(14,165,233,.3);color:var(--accent);padding:6px 18px;border-radius:20px;font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:24px;position:relative;z-index:1}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,7vw,5.2rem);font-weight:900;line-height:1.05;position:relative;z-index:1;margin-bottom:8px}
+.hero h1 .cap{color:var(--accent)}
+.hero h1 .cap2{color:var(--accent2)}
+.hero-sub{font-size:1rem;color:var(--text2);max-width:520px;margin:14px auto 44px;position:relative;z-index:1}
+.hero-stats{display:flex;gap:36px;flex-wrap:wrap;justify-content:center;position:relative;z-index:1}
+.stat-n{font-family:'JetBrains Mono',monospace;font-size:2rem;font-weight:500;color:var(--accent);display:block}
+.stat-l{font-size:.7rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px}
+
+/* SIDEBAR */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:224px;background:var(--surface);border-right:1px solid var(--border);padding:20px 0;overflow-y:auto;z-index:100;transform:translateX(-100%);transition:transform .3s}
+.sidebar.open{transform:none}
+.nav-toggle{position:fixed;top:16px;left:16px;z-index:200;background:var(--accent);border:none;color:white;width:40px;height:40px;border-radius:8px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(14,165,233,.4);transition:background .2s}
+.nav-toggle:hover{background:#0284c7}
+.sb-title{font-size:.68rem;color:var(--text2);text-transform:uppercase;letter-spacing:2px;padding:0 20px 12px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.sidebar a{display:block;padding:7px 20px;color:var(--text2);text-decoration:none;font-size:.8rem;transition:all .15s;border-left:2px solid transparent}
+.sidebar a:hover,.sidebar a.active{color:var(--accent);border-left-color:var(--accent);background:rgba(14,165,233,.06)}
+
+/* MAIN */
+main{max-width:920px;margin:0 auto;padding:60px 24px 120px}
+.section{margin-bottom:80px;scroll-margin-top:40px}
+.section-header{display:flex;align-items:center;gap:14px;margin-bottom:28px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.sec-num{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:600;color:var(--accent);background:rgba(14,165,233,.1);border:1px solid rgba(14,165,233,.25);padding:4px 10px;border-radius:6px;white-space:nowrap}
+.section h2{font-family:'Playfair Display',serif;font-size:1.75rem;font-weight:700}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border2),transparent);margin:60px 0}
+
+p{color:var(--text3);margin-bottom:14px}
+strong{color:var(--text);font-weight:600}
+
+/* THEORY BLOCK */
+.theory{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px 26px;margin:20px 0}
+.theory h3{font-size:1rem;font-weight:600;margin-bottom:10px;color:var(--text)}
+.theory p{margin-bottom:10px;font-size:.9rem}
+.theory p:last-child{margin-bottom:0}
+
+/* FORMULA */
+.formula{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:18px 22px;margin:18px 0;font-family:'JetBrains Mono',monospace;font-size:.93rem;position:relative}
+.formula::before{content:attr(data-label);position:absolute;top:7px;right:12px;font-size:.62rem;color:var(--accent);letter-spacing:1.5px;text-transform:uppercase;font-family:'Inter',sans-serif}
+.formula .main-eq{color:var(--text);font-size:1.05rem;margin-bottom:6px}
+.formula .units{font-size:.78rem;color:var(--text2);font-family:'Inter',sans-serif}
+.formula-bmd{border-left-color:var(--bmd)}
+.formula-bmd::before{color:var(--bmd)}
+.formula-green{border-left-color:var(--accent3)}
+.formula-green::before{color:var(--accent3)}
+
+/* CARDS */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:20px 0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card-icon{font-size:1.6rem;margin-bottom:8px}
+.card h3{font-size:.9rem;font-weight:600;margin-bottom:5px}
+.card p{font-size:.8rem;color:var(--text2);margin:0}
+
+/* KEY POINTS */
+.kp{display:flex;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:13px 16px;margin:10px 0}
+.kp .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:6px}
+.kp p{margin:0;font-size:.87rem}
+
+/* SIGN CONVENTION */
+.sign-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.sign-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center}
+.sign-box h4{font-size:.82rem;color:var(--text2);margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px}
+.sign-label{font-size:.8rem;margin-top:8px}
+.positive{color:var(--accent3)}
+.negative{color:var(--accent4)}
+
+/* VIZ WRAP */
+.viz-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;margin:20px 0;overflow:hidden}
+.viz-wrap canvas{display:block;max-width:100%;margin:0 auto}
+
+/* BEAM TYPE GALLERY */
+.beam-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:20px 0}
+.beam-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;cursor:pointer;transition:all .2s}
+.beam-card:hover{border-color:var(--accent);background:var(--surface2)}
+.beam-card h4{font-size:.9rem;font-weight:600;margin-bottom:4px}
+.beam-card p{font-size:.78rem;color:var(--text2);margin:0}
+.beam-card svg{margin-bottom:12px;display:block}
+
+/* STANDARD CASE TABS */
+.case-tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:0}
+.case-tab{padding:9px 16px;border-radius:8px 8px 0 0;font-size:.8rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text2);transition:all .2s;border-bottom:none}
+.case-tab.active{background:var(--surface2);color:var(--accent);border-color:var(--accent);border-bottom-color:var(--surface2)}
+.case-panel{background:var(--surface2);border:1px solid var(--accent);border-radius:0 10px 10px 10px;padding:24px;display:none}
+.case-panel.active{display:block}
+
+/* INTERACTIVE BEAM SIMULATOR */
+.simulator{background:var(--surface);border:2px solid var(--border2);border-radius:12px;padding:24px;margin:24px 0}
+.sim-title{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.sim-title .icon{font-size:1.4rem}
+.sim-title h3{font-size:1.1rem;font-weight:700}
+.sim-title .badge{background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.3);color:var(--accent5);font-size:.65rem;font-weight:700;padding:3px 8px;border-radius:4px;letter-spacing:1px;text-transform:uppercase}
+.sim-controls{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.sim-input label{display:block;font-size:.72rem;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.sim-input input,.sim-input select{width:100%;background:var(--bg);border:1px solid var(--border2);border-radius:6px;padding:9px 12px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:.88rem;outline:none;transition:border-color .2s}
+.sim-input input:focus,.sim-input select:focus{border-color:var(--accent)}
+.sim-btn{background:var(--accent);color:white;border:none;border-radius:8px;padding:11px 20px;cursor:pointer;font-size:.88rem;font-weight:600;transition:background .2s,transform .1s;width:100%}
+.sim-btn:hover{background:#0284c7}
+.sim-btn:active{transform:scale(.98)}
+#simCanvas{border-radius:8px;cursor:crosshair}
+.sim-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:16px}
+.sim-result-item{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center}
+.sim-result-item .val{font-family:'JetBrains Mono',monospace;font-size:1.2rem;font-weight:500;color:var(--accent2);display:block}
+.sim-result-item .lbl{font-size:.7rem;color:var(--text2);text-transform:uppercase}
+
+/* EXAMPLE */
+.example{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:22px 0}
+.ex-header{background:linear-gradient(135deg,rgba(14,165,233,.12),rgba(14,165,233,.04));border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none}
+.ex-num{background:var(--accent);color:white;font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:4px;font-family:'JetBrains Mono',monospace}
+.ex-header h4{font-size:.9rem;font-weight:600;flex:1}
+.ex-toggle{color:var(--text2);font-size:1rem;transition:transform .3s}
+.ex-header.open .ex-toggle{transform:rotate(180deg)}
+.ex-body{padding:20px;display:none}
+.ex-body.open{display:block}
+.given{background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);border-radius:6px;padding:12px 16px;margin-bottom:14px;font-size:.85rem}
+.given strong{color:var(--accent3);font-size:.68rem;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:6px}
+.sol-step{background:var(--surface2);border-radius:6px;padding:12px 16px;margin-bottom:10px;font-size:.85rem;border-left:2px solid var(--accent)}
+.sol-step .lbl{font-size:.68rem;color:var(--text2);margin-bottom:4px}
+.mono{font-family:'JetBrains Mono',monospace}
+.answer{background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.25);border-radius:6px;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:.88rem;margin-top:10px}
+.answer strong{color:var(--accent2)}
+
+/* DIFFERENTIAL RELATIONS */
+.diff-rel{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.diff-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;text-align:center}
+.diff-box .eq{font-family:'JetBrains Mono',monospace;font-size:1.3rem;color:var(--text);margin:10px 0}
+.diff-box p{font-size:.8rem;color:var(--text2);margin:0}
+
+/* QUIZ */
+.quiz-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px;margin:18px 0}
+.quiz-q{font-size:.95rem;font-weight:600;margin-bottom:14px}
+.quiz-opts{display:flex;flex-direction:column;gap:8px}
+.quiz-opt{padding:11px 16px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text3);cursor:pointer;font-size:.87rem;transition:all .2s;text-align:left}
+.quiz-opt:hover{border-color:var(--accent);color:var(--text)}
+.quiz-opt.correct{background:rgba(34,197,94,.1);border-color:var(--accent3);color:var(--accent3)}
+.quiz-opt.wrong{background:rgba(239,68,68,.1);border-color:var(--accent4);color:var(--accent4)}
+.quiz-fb{margin-top:10px;font-size:.84rem;display:none;line-height:1.5}
+.quiz-fb.show{display:block}
+
+/* DATA TABLE */
+.dtbl{width:100%;border-collapse:collapse;margin:16px 0;font-size:.86rem}
+.dtbl th{background:var(--surface);padding:10px 16px;text-align:left;color:var(--text2);font-weight:600;font-size:.72rem;letter-spacing:.5px;text-transform:uppercase;border-bottom:1px solid var(--border)}
+.dtbl td{padding:10px 16px;border-bottom:1px solid rgba(30,58,95,.5);color:var(--text3);font-family:'JetBrains Mono',monospace;font-size:.83rem}
+.dtbl tr:hover td{background:rgba(14,165,233,.03)}
+
+/* HIGHLIGHT COLORS */
+.hl-b{color:var(--accent)} .hl-o{color:var(--accent2)} .hl-g{color:var(--accent3)}
+.hl-r{color:var(--accent4)} .hl-p{color:var(--accent5)} .hl-y{color:var(--accent6)}
+
+/* FADE IN */
+.fade-in{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s ease}
+.fade-in.visible{opacity:1;transform:none}
+
+/* CONCEPT CALLOUT */
+.callout{background:linear-gradient(135deg,rgba(14,165,233,.08),rgba(14,165,233,.03));border:1px solid rgba(14,165,233,.25);border-radius:10px;padding:18px 22px;margin:18px 0}
+.callout.orange{background:linear-gradient(135deg,rgba(249,115,22,.08),rgba(249,115,22,.03));border-color:rgba(249,115,22,.25)}
+.callout.green{background:linear-gradient(135deg,rgba(34,197,94,.08),rgba(34,197,94,.03));border-color:rgba(34,197,94,.25)}
+.callout.purple{background:linear-gradient(135deg,rgba(168,85,247,.08),rgba(168,85,247,.03));border-color:rgba(168,85,247,.25)}
+.callout h4{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;color:var(--accent)}
+.callout.orange h4{color:var(--accent2)}
+.callout.green h4{color:var(--accent3)}
+.callout.purple h4{color:var(--accent5)}
+.callout p{font-size:.87rem;margin:0;color:var(--text3)}
+
+/* SFD legend */
+.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:.78rem;margin-bottom:10px}
+.legend-item{display:flex;align-items:center;gap:6px}
+.legend-swatch{width:24px;height:3px;border-radius:2px}
+
+@media(max-width:640px){
+  .sign-grid,.diff-rel{grid-template-columns:1fr}
+  .sim-controls{grid-template-columns:1fr}
+  .hero-stats{gap:20px}
+}
+</style>
+</head>
+<body>
+
+<div id="prog"></div>
+<button class="nav-toggle" onclick="toggleNav()" title="Menú">☰</button>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sb-title">Capítulo 2</div>
+  <a href="#hero">Inicio</a>
+  <a href="#s21">2.1 Definiciones</a>
+  <a href="#s22">2.2 Tipos de Vigas</a>
+  <a href="#s23">2.3 Relaciones Diferenciales</a>
+  <a href="#s24">2.4 Casos Estándar</a>
+  <a href="#s241">↳ Ménsula + Puntual</a>
+  <a href="#s242">↳ Ménsula + UDL</a>
+  <a href="#s243">↳ Bip. + Puntual</a>
+  <a href="#s244">↳ Bip. + UDL</a>
+  <a href="#sim">🎮 Simulador</a>
+  <a href="#examples">📐 Ejemplos</a>
+  <a href="#contraflexure">Punto de Contraflexión</a>
+  <a href="#reading">Leer desde SFD</a>
+  <a href="#quiz">🧩 Quiz</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-bg">
+    <div class="hero-beam"></div>
+    <div class="hero-support left"><div class="hero-triangle"></div></div>
+    <div class="hero-support right"><div class="hero-triangle"></div></div>
+  </div>
+  <div class="hero-badge">Ingeniería Mecánica · Capítulo 2</div>
+  <h1><span class="cap">Fuerza Cortante</span><br>y <span class="cap2">Momento Flector</span></h1>
+  <p class="hero-sub">Aprende a calcular, dibujar e interpretar los diagramas de SFC y BMD para cualquier tipo de viga y carga. El corazón del diseño estructural.</p>
+  <div class="hero-stats">
+    <div><span class="stat-n">4</span><span class="stat-l">Secciones</span></div>
+    <div><span class="stat-n">16</span><span class="stat-l">Ejemplos</span></div>
+    <div><span class="stat-n">5</span><span class="stat-l">Tipos de Viga</span></div>
+    <div><span class="stat-n">🎮</span><span class="stat-l">Simulador</span></div>
+  </div>
+</section>
+
+<main>
+
+<!-- ─── 2.1 DEFINITIONS ─── -->
+<section class="section fade-in" id="s21">
+  <div class="section-header">
+    <span class="sec-num">2.1</span>
+    <h2>Fuerza Cortante y Momento Flector</h2>
+  </div>
+
+  <div class="theory">
+    <h3>¿Qué es una viga?</h3>
+    <p>Una <strong>viga</strong> es un miembro estructural cuya dimensión longitudinal es grande comparada con la transversal. Está soportada a lo largo de su longitud y sometida a cargas perpendiculares a su eje. Las cargas externas provocan dos efectos internos en cualquier sección transversal: una <strong>fuerza cortante</strong> y un <strong>momento flector</strong>.</p>
+  </div>
+
+  <div class="callout">
+    <h4>Definición — Fuerza Cortante (SFC)</h4>
+    <p>La fuerza cortante (SF) en una sección es la fuerza que tiende a <em>cortar</em> la viga en ese punto. Se obtiene como la suma algebraica de todas las fuerzas verticales que actúan a la izquierda <strong>o</strong> a la derecha de la sección. Si las fuerzas externas a la izquierda tienen resultante neta hacia arriba → SF positiva.</p>
+  </div>
+
+  <div class="callout orange">
+    <h4>Definición — Momento Flector (BM)</h4>
+    <p>El momento flector (BM) en una sección es el momento que tiende a <em>doblar</em> la viga en ese punto. Se obtiene como la suma algebraica de los momentos de todas las fuerzas respecto a la sección, actuando a uno u otro lado. Un momento que produce curvatura cóncava hacia arriba (<strong>pandeo</strong>) es positivo.</p>
+  </div>
+
+  <!-- Sign convention interactive -->
+  <h3 style="margin:28px 0 16px;font-size:1rem;font-weight:600">Convención de Signos</h3>
+  <div class="sign-grid">
+    <div class="sign-box">
+      <h4>Fuerza Cortante</h4>
+      <svg width="220" height="100" viewBox="0 0 220 100">
+        <defs>
+          <marker id="agu" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><polygon points="0,0 7,3.5 0,7" fill="#22c55e"/></marker>
+          <marker id="agd" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><polygon points="0,0 7,3.5 0,7" fill="#ef4444"/></marker>
+        </defs>
+        <!-- beam left half -->
+        <rect x="10" y="44" width="90" height="12" fill="#1e293b" stroke="#2d4a6e" stroke-width="1.5" rx="2"/>
+        <!-- beam right half -->
+        <rect x="120" y="44" width="90" height="12" fill="#1e293b" stroke="#2d4a6e" stroke-width="1.5" rx="2"/>
+        <!-- section line -->
+        <line x1="110" y1="30" x2="110" y2="70" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3,2"/>
+        <!-- left goes up -->
+        <line x1="60" y1="44" x2="60" y2="18" stroke="#22c55e" stroke-width="2.5" marker-end="url(#agu)"/>
+        <!-- right goes down -->
+        <line x1="160" y1="56" x2="160" y2="82" stroke="#22c55e" stroke-width="2.5" marker-end="url(#agd)"/>
+        <text x="40" y="14" fill="#22c55e" font-size="11" font-family="Inter" font-weight="600">↑ positivo</text>
+        <text x="115" y="95" fill="#22c55e" font-size="11" font-family="Inter">↓ derecha</text>
+      </svg>
+      <div class="sign-label positive">+ La porción izquierda tiende a subir respecto a la derecha</div>
+    </div>
+    <div class="sign-box">
+      <h4>Momento Flector</h4>
+      <svg width="220" height="100" viewBox="0 0 220 100">
+        <!-- sagging beam -->
+        <path d="M 10,45 Q 110,80 210,45" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-dasharray="5,3"/>
+        <text x="85" y="95" fill="#22c55e" font-size="11" font-family="Inter" font-weight="600">Sagging (+)</text>
+        <!-- hogging beam small -->
+        <path d="M 10,25 Q 110,5 210,25" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3,2"/>
+        <text x="85" y="10" fill="#ef4444" font-size="10" font-family="Inter">Hogging (−)</text>
+      </svg>
+      <div class="sign-label positive">+ Curvatura cóncava hacia arriba (pandeo / sagging)</div>
+    </div>
+  </div>
+
+  <div class="theory" style="margin-top:24px">
+    <h3>¿Por qué son importantes estos diagramas?</h3>
+    <p>Los diagramas de SFC y BMD muestran <strong>cómo varían</strong> la fuerza cortante y el momento flector a lo largo de toda la viga. Con ellos el ingeniero puede:</p>
+    <p>① Encontrar el valor <strong>máximo</strong> de cada cantidad y su ubicación exacta.<br>
+    ② Diseñar la sección transversal adecuada en cada región de la viga.<br>
+    ③ Detectar <strong>puntos de contraflexión</strong> (donde el BM cambia de signo).<br>
+    ④ Evaluar si la viga puede fallar por cortante o por flexión.</p>
+  </div>
+
+  <!-- Interactive simple example -->
+  <div class="viz-wrap">
+    <p style="font-size:.78rem;color:var(--text2);margin-bottom:12px">Ejemplo introductorio: viga biapoyada con cargas puntuales</p>
+    <canvas id="introCanvas" width="700" height="220"></canvas>
+    <p style="font-size:.8rem;color:var(--text2);margin-top:8px;text-align:center">La sección <span style="color:var(--accent)">X–X</span> a 4 m de A soporta SF = 10 kN y BM = 50 kNm</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── 2.2 BEAM TYPES ─── -->
+<section class="section fade-in" id="s22">
+  <div class="section-header">
+    <span class="sec-num">2.2</span>
+    <h2>Tipos de Vigas y Cargas</h2>
+  </div>
+
+  <p>El tipo de viga determina sus condiciones de frontera, que a su vez dictan cómo calcular las reacciones de apoyo y, por ende, los diagramas de SFC y BMD.</p>
+
+  <div class="beam-gallery" id="beamGallery"></div>
+
+  <h3 style="margin:28px 0 16px;font-size:1rem;font-weight:600">Tipos de Cargas</h3>
+  <div class="cards">
+    <div class="card" style="border-left:3px solid var(--accent4)">
+      <div class="card-icon">⬇️</div>
+      <h3>Carga Puntual (P)</h3>
+      <p>Actúa en un punto. Produce un cambio abrupto (salto) en el diagrama de SFC y un quiebre en el BMD.</p>
+    </div>
+    <div class="card" style="border-left:3px solid var(--accent2)">
+      <div class="card-icon">▤</div>
+      <h3>Carga Distribuida Uniforme (UDL)</h3>
+      <p>Intensidad w [N/m] constante. Produce variación lineal en SFC y parabólica en BMD.</p>
+    </div>
+    <div class="card" style="border-left:3px solid var(--accent5)">
+      <div class="card-icon">📐</div>
+      <h3>Carga Distribuida Variable (UVL)</h3>
+      <p>Intensidad varía linealmente. Produce variación parabólica en SFC y cúbica en BMD.</p>
+    </div>
+    <div class="card" style="border-left:3px solid var(--accent3)">
+      <div class="card-icon">🔄</div>
+      <h3>Momento Aplicado (M₀)</h3>
+      <p>Produce un salto abrupto en el diagrama de BMD y no afecta directamente al SFC.</p>
+    </div>
+  </div>
+
+  <div class="callout green">
+    <h4>Regla práctica — Cómo afecta cada carga a los diagramas</h4>
+    <p>Carga puntual → <strong>salto</strong> en SFD, <strong>quiebre</strong> en BMD &nbsp;|&nbsp; UDL → <strong>rampa lineal</strong> en SFD, <strong>parábola</strong> en BMD &nbsp;|&nbsp; Sin carga → <strong>constante</strong> en SFD, <strong>lineal</strong> en BMD &nbsp;|&nbsp; Momento externo → <strong>salto</strong> en BMD, sin efecto en SFD.</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── 2.3 DIFFERENTIAL RELATIONS ─── -->
+<section class="section fade-in" id="s23">
+  <div class="section-header">
+    <span class="sec-num">2.3</span>
+    <h2>Relaciones Diferenciales entre w, SFC y BM</h2>
+  </div>
+
+  <div class="theory">
+    <h3>Derivación desde equilibrio de un elemento infinitesimal</h3>
+    <p>Consideremos un elemento de longitud <span class="hl-b">dx</span> tomado de una viga bajo carga distribuida <span class="hl-o">w</span> [kN/m]. En su cara izquierda actúan la fuerza cortante <strong>F</strong> y el momento flector <strong>M</strong>; en la cara derecha <strong>(F + dF)</strong> y <strong>(M + dM)</strong>.</p>
+    <p>Aplicando <strong>ΣFy = 0</strong> (equilibrio de fuerzas verticales):</p>
+  </div>
+
+  <div class="viz-wrap">
+    <canvas id="elementCanvas" width="600" height="200"></canvas>
+    <p style="font-size:.78rem;color:var(--text2);text-align:center;margin-top:8px">Elemento diferencial de viga — base del análisis de equilibrio</p>
+  </div>
+
+  <div class="diff-rel">
+    <div class="diff-box">
+      <p style="font-size:.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Condición ΣFy = 0</p>
+      <div class="eq">dF/dx = w</div>
+      <p>La intensidad de carga <strong>w</strong> es igual a la <strong>tasa de cambio de la fuerza cortante</strong> respecto a x.</p>
+    </div>
+    <div class="diff-box">
+      <p style="font-size:.75rem;color:var(--accent2);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Condición ΣM = 0</p>
+      <div class="eq" style="color:var(--accent2)">dM/dx = F</div>
+      <p>La fuerza cortante <strong>F</strong> es igual a la <strong>tasa de cambio del momento flector</strong> respecto a x.</p>
+    </div>
+  </div>
+
+  <div class="formula" data-label="Relación 1">
+    <div class="main-eq">w = dF/dx &nbsp;→&nbsp; intensidad de carga = pendiente del diagrama SFC</div>
+  </div>
+  <div class="formula formula-bmd" data-label="Relación 2">
+    <div class="main-eq">F = dM/dx &nbsp;→&nbsp; fuerza cortante = pendiente del diagrama BMD</div>
+  </div>
+  <div class="formula formula-green" data-label="Consecuencia Fundamental">
+    <div class="main-eq">d²M/dx² = w &nbsp;→&nbsp; el BM máximo ocurre donde F = 0</div>
+    <div class="units">Busca el punto de cruce por cero en el SFD para localizar el BM máximo</div>
+  </div>
+
+  <div class="callout purple">
+    <h4>🔑 La regla de oro del diseño de vigas</h4>
+    <p>El <strong>momento flector máximo</strong> siempre ocurre en la sección donde la fuerza cortante es cero o cambia de signo. Esto se deriva directamente de la relación dM/dx = F: si F = 0, entonces dM/dx = 0, lo que indica un extremo (máximo o mínimo) del diagrama de BMD.</p>
+  </div>
+
+  <div class="theory" style="margin-top:24px">
+    <h3>Implicaciones prácticas para dibujar los diagramas</h3>
+    <p><strong>1. Zona sin carga (w = 0):</strong> dF/dx = 0 → SFD es constante (línea horizontal). dM/dx = F = constante → BMD varía linealmente (recta inclinada).</p>
+    <p><strong>2. Zona con UDL (w = constante):</strong> dF/dx = w → SFD varía linealmente (recta). dM/dx = F → BMD varía en forma parabólica.</p>
+    <p><strong>3. Zona con UVL (w varía linealmente):</strong> SFD es parabólico, BMD es cúbico.</p>
+    <p><strong>4. Carga puntual P:</strong> Produce un salto abrupto de magnitud P en el SFD. El BMD tiene un <em>quiebre</em> (cambio de pendiente) en ese punto, pero es continuo.</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── 2.4 STANDARD CASES ─── -->
+<section class="section fade-in" id="s24">
+  <div class="section-header">
+    <span class="sec-num">2.4</span>
+    <h2>Diagramas SFC y BMD para Casos Estándar</h2>
+  </div>
+  <p>Los cuatro casos estándar son la base para analizar cualquier viga. Domínalos y podrás resolver cualquier combinación de cargas usando el principio de superposición.</p>
+
+  <div class="case-tabs">
+    <button class="case-tab active" onclick="showCase(0,this)">2.4.1 Ménsula + Puntual</button>
+    <button class="case-tab" onclick="showCase(1,this)">2.4.2 Ménsula + UDL</button>
+    <button class="case-tab" onclick="showCase(2,this)">2.4.3 Bip. + Puntual</button>
+    <button class="case-tab" onclick="showCase(3,this)">2.4.4 Bip. + UDL</button>
+  </div>
+
+  <!-- CASE 0 -->
+  <div class="case-panel active" id="case0" style="scroll-margin-top:40px" id="s241">
+    <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px;color:var(--accent)">2.4.1 Ménsula con Carga Puntual en el Extremo Libre</h3>
+    <div class="theory">
+      <h3>Planteamiento físico</h3>
+      <p>Una ménsula (cantilever) de longitud <strong>l</strong> lleva una carga concentrada <strong>W</strong> en su extremo libre A. El extremo B está empotrado (fijo). Tomamos <strong>x</strong> como la distancia desde el extremo libre.</p>
+    </div>
+    <div class="theory">
+      <h3>Análisis de la Fuerza Cortante</h3>
+      <p>Cortamos la viga a distancia x del extremo libre y consideramos el segmento izquierdo. La única fuerza externa a la izquierda es W (hacia abajo), por lo que la sección debe ejercer una fuerza interna hacia arriba sobre el segmento izquierdo para mantenerlo en equilibrio.</p>
+      <p>Por convención, este cortante se toma como <strong>negativo</strong> (la porción izquierda tiende a descender). Su valor es <strong>constante</strong> a lo largo de toda la viga, pues no hay otras cargas entre el extremo libre y el empotrado.</p>
+    </div>
+    <div class="formula" data-label="SFC">
+      <div class="main-eq">SFC = −W &nbsp;&nbsp;&nbsp;(constante en toda la longitud)</div>
+      <div class="units">El diagrama de SFC es un rectángulo de altura W</div>
+    </div>
+    <div class="theory">
+      <h3>Análisis del Momento Flector</h3>
+      <p>El momento de la fuerza W respecto a la sección a distancia x es W·x (sentido horario, tiende a doblar la viga hacia abajo → momento negativo por la convención de hogging).</p>
+      <p>En x = 0 (extremo libre): BM = 0 (no hay restricción en el extremo libre).<br>
+      En x = l (empotrado): BM = −Wl (valor máximo en la raíz de la ménsula).<br>
+      Variación: <strong>lineal</strong> (recta que va de 0 a −Wl).</p>
+    </div>
+    <div class="formula formula-bmd" data-label="BMD">
+      <div class="main-eq">BM = −Wx &nbsp;&nbsp;&nbsp;(variación lineal)</div>
+      <div class="units">Máximo: |BM|_max = Wl &nbsp;en el empotramiento</div>
+    </div>
+    <div class="viz-wrap"><canvas id="c0canvas" width="640" height="300"></canvas></div>
+    <div class="kp"><div class="dot"></div><p>El SFD es un <strong>rectángulo</strong> (constante). El BMD es un <strong>triángulo</strong> (lineal). Ambos alcanzan su máximo en el empotramiento.</p></div>
+  </div>
+
+  <!-- CASE 1 -->
+  <div class="case-panel" id="case1" id="s242">
+    <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px;color:var(--accent)">2.4.2 Ménsula con Carga Distribuida Uniforme (UDL)</h3>
+    <div class="theory">
+      <h3>Planteamiento físico</h3>
+      <p>Ménsula de longitud <strong>l</strong> con UDL de intensidad <strong>w</strong> [N/m] sobre toda su longitud. El extremo libre es A y el empotrado es B. Tomamos <strong>x</strong> desde el extremo libre.</p>
+    </div>
+    <div class="theory">
+      <h3>Análisis de la Fuerza Cortante</h3>
+      <p>A distancia x del extremo libre, la carga total a la izquierda de la sección es <strong>wx</strong> (actuando hacia abajo en el centro del tramo). La sección debe proporcionar cortante hacia arriba para equilibrar. Por convención de signo (lado izquierdo baja) es negativo.</p>
+      <p>En x = 0: SFC = 0. En x = l: SFC = −wl. La variación es <strong>lineal</strong> (crece proporcionalmente con x).</p>
+    </div>
+    <div class="formula" data-label="SFC">
+      <div class="main-eq">SFC = −wx &nbsp;&nbsp;&nbsp;(variación lineal: 0 en libre, −wl en empotramiento)</div>
+    </div>
+    <div class="theory">
+      <h3>Análisis del Momento Flector</h3>
+      <p>La carga total a la izquierda de la sección es wx, y actúa en el punto medio a distancia x/2 de la sección. Su momento respecto a la sección es wx · (x/2) = wx²/2. Es negativo (hogging).</p>
+      <p>En x = 0: BM = 0. En x = l: BM = −wl²/2. La variación es <strong>parabólica</strong> (cóncava).</p>
+    </div>
+    <div class="formula formula-bmd" data-label="BMD">
+      <div class="main-eq">BM = −wx²/2 &nbsp;&nbsp;&nbsp;(variación parabólica)</div>
+      <div class="units">Máximo: |BM|_max = wl²/2 &nbsp;en el empotramiento</div>
+    </div>
+    <div class="viz-wrap"><canvas id="c1canvas" width="640" height="300"></canvas></div>
+    <div class="kp"><div class="dot" style="background:var(--accent2)"></div><p>Nota que el SFD es <strong>triangular</strong> (lineal) y el BMD es <strong>parabólico</strong>. Esto ilustra la relación diferencial: la integral de una recta es una parábola.</p></div>
+  </div>
+
+  <!-- CASE 2 -->
+  <div class="case-panel" id="case2" id="s243">
+    <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px;color:var(--accent)">2.4.3 Viga Biapoyada con Carga Puntual W en Posición Arbitraria</h3>
+    <div class="theory">
+      <h3>Planteamiento físico</h3>
+      <p>Viga simplemente apoyada AB de longitud <strong>l</strong> con carga puntual <strong>W</strong> en el punto C, a distancia <strong>a</strong> del apoyo A y <strong>b</strong> del apoyo B (a + b = l).</p>
+      <p>Primero se calculan las reacciones aplicando equilibrio estático:</p>
+    </div>
+    <div class="formula formula-green" data-label="Reacciones">
+      <div class="main-eq">Ra = Wb/l &nbsp;&nbsp;&nbsp;Rb = Wa/l</div>
+      <div class="units">Momento respecto a A: Rb·l = W·a → Rb = Wa/l. Luego Ra = W − Rb.</div>
+    </div>
+    <div class="theory">
+      <h3>Zona AC (0 &lt; x &lt; a)</h3>
+      <p>A la izquierda de la sección solo actúa Ra (hacia arriba). Cortante = Ra = Wb/l (positivo, constante). Momento = Ra·x = (Wb/l)·x (lineal, crece desde 0 hasta Wab/l bajo la carga).</p>
+    </div>
+    <div class="theory">
+      <h3>Zona CB (a &lt; x &lt; l)</h3>
+      <p>A la izquierda actúan Ra (arriba) y W (abajo). Cortante = Ra − W = Wb/l − W = −Wa/l (negativo, constante). Momento decrece linealmente desde Wab/l hasta cero en el apoyo B.</p>
+    </div>
+    <div class="formula" data-label="SFC">
+      <div class="main-eq">SFC = +Wb/l (en AC) &nbsp;|&nbsp; SFC = −Wa/l (en CB)</div>
+    </div>
+    <div class="formula formula-bmd" data-label="BMD">
+      <div class="main-eq">BM_max = Wab/l &nbsp;(bajo la carga en x = a)</div>
+      <div class="units">Caso especial: carga al centro (a = b = l/2) → BM_max = Wl/4</div>
+    </div>
+    <div class="viz-wrap"><canvas id="c2canvas" width="640" height="300"></canvas></div>
+    <div class="kp"><div class="dot" style="background:var(--accent3)"></div><p>El SFD tiene forma de <strong>escalón</strong>: positivo en AC, negativo en CB. El BMD es un <strong>triángulo</strong> con pico bajo la carga. El BM máximo ocurre donde el SFD cruza el cero.</p></div>
+  </div>
+
+  <!-- CASE 3 -->
+  <div class="case-panel" id="case3" id="s244">
+    <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px;color:var(--accent)">2.4.4 Viga Biapoyada con UDL Sobre toda la Longitud</h3>
+    <div class="theory">
+      <h3>Planteamiento físico</h3>
+      <p>Viga simplemente apoyada AB de longitud <strong>l</strong> con UDL de intensidad <strong>w</strong> [N/m] distribuida uniformemente sobre toda la longitud. Por simetría, las dos reacciones son iguales.</p>
+    </div>
+    <div class="formula formula-green" data-label="Reacciones">
+      <div class="main-eq">Ra = Rb = wl/2</div>
+      <div class="units">Carga total = wl, repartida igualmente entre los dos apoyos</div>
+    </div>
+    <div class="theory">
+      <h3>Fuerza Cortante</h3>
+      <p>A distancia x del apoyo A, la fuerza cortante es Ra − wx = wl/2 − wx. Cambia linealmente de +wl/2 en A a −wl/2 en B. Es <strong>cero en el centro del vano</strong> (x = l/2).</p>
+    </div>
+    <div class="formula" data-label="SFC">
+      <div class="main-eq">SFC = wl/2 − wx &nbsp;&nbsp;&nbsp;(varía de +wl/2 a −wl/2 linealmente)</div>
+    </div>
+    <div class="theory">
+      <h3>Momento Flector</h3>
+      <p>BM = Ra·x − w·x·(x/2) = (wl/2)x − wx²/2. Es una parábola cóncava positiva (sagging), máxima en el centro donde el SFC = 0.</p>
+    </div>
+    <div class="formula formula-bmd" data-label="BMD">
+      <div class="main-eq">BM = (wl/2)x − wx²/2 &nbsp;&nbsp;&nbsp;BM_max = wl²/8 (en el centro)</div>
+      <div class="units">Parábola convexa positiva. Cero en ambos apoyos.</div>
+    </div>
+    <div class="viz-wrap"><canvas id="c3canvas" width="640" height="300"></canvas></div>
+    <div class="kp"><div class="dot" style="background:var(--accent2)"></div><p>El SFD es una <strong>recta diagonal</strong> (cero en el centro). El BMD es una <strong>parábola</strong> simétrica. El BM máximo = <strong>wl²/8</strong> es uno de los resultados más importantes de la mecánica de estructuras.</p></div>
+    <div class="kp"><div class="dot" style="background:var(--accent5)"></div><p>Para carga puntual al centro: BM_max = Wl/4. Para UDL: BM_max = wl²/8 = (wl)l/8. Si la carga total W = wl, entonces BM_max = Wl/8. La viga biapoyada con UDL soporta <strong>el doble de momento</strong> que una viga con la misma carga total como punto concentrado al centro.</p></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── INTERACTIVE SIMULATOR ─── -->
+<section class="section fade-in" id="sim">
+  <div class="section-header">
+    <span class="sec-num">🎮</span>
+    <h2>Simulador Interactivo de Vigas</h2>
+  </div>
+  <p>Configura tu viga y observa cómo los diagramas SFC y BMD cambian en tiempo real. Cubre todos los casos del capítulo.</p>
+
+  <div class="simulator">
+    <div class="sim-title">
+      <div class="icon">⚙️</div>
+      <h3>Calculadora SFC / BMD</h3>
+      <span class="badge">Interactivo</span>
+    </div>
+
+    <div class="sim-controls">
+      <div class="sim-input">
+        <label>Tipo de viga</label>
+        <select id="simType" onchange="simUpdate()">
+          <option value="ss_point">Biapoyada — Carga Puntual</option>
+          <option value="ss_udl">Biapoyada — UDL completa</option>
+          <option value="ss_both">Biapoyada — UDL + Puntual</option>
+          <option value="cant_point">Ménsula — Carga Puntual</option>
+          <option value="cant_udl">Ménsula — UDL completa</option>
+          <option value="cant_both">Ménsula — UDL + Puntual</option>
+        </select>
+      </div>
+      <div class="sim-input">
+        <label>Longitud L (m)</label>
+        <input type="number" id="simL" value="6" min="1" max="20" step="0.5" oninput="simUpdate()">
+      </div>
+      <div class="sim-input">
+        <label>Carga Puntual W (kN)</label>
+        <input type="number" id="simW" value="20" min="0" max="500" oninput="simUpdate()">
+      </div>
+      <div class="sim-input">
+        <label>Posición a (m desde A)</label>
+        <input type="number" id="simA" value="2" min="0" max="20" step="0.5" oninput="simUpdate()">
+      </div>
+      <div class="sim-input">
+        <label>UDL w (kN/m)</label>
+        <input type="number" id="simUDL" value="10" min="0" max="200" oninput="simUpdate()">
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-swatch" style="background:var(--reaction)"></div><span style="color:var(--reaction)">Reacciones</span></div>
+      <div class="legend-item"><div class="legend-swatch" style="background:var(--sfd)"></div><span style="color:var(--sfd)">SFC (Shear)</span></div>
+      <div class="legend-item"><div class="legend-swatch" style="background:var(--bmd)"></div><span style="color:var(--bmd)">BMD (Moment)</span></div>
+    </div>
+
+    <canvas id="simCanvas" width="760" height="480"></canvas>
+
+    <div class="sim-results" id="simResults"></div>
+    <div id="simInfo" style="font-size:.82rem;color:var(--text2);margin-top:12px;text-align:center"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── EXAMPLES ─── -->
+<section class="section fade-in" id="examples">
+  <div class="section-header">
+    <span class="sec-num">2.4+</span>
+    <h2>Ejemplos Resueltos Paso a Paso</h2>
+  </div>
+  <p>Cada ejemplo desarrolla completamente las reacciones, el SFD y el BMD, con las ecuaciones por tramos y los valores en puntos clave.</p>
+
+  <!-- EJ 2.1 -->
+  <div class="example">
+    <div class="ex-header" onclick="toggleEx(this)">
+      <span class="ex-num">EJ 2.1</span>
+      <h4>Viga biapoyada simétrica con dos cargas puntuales iguales</h4>
+      <span class="ex-toggle">▼</span>
+    </div>
+    <div class="ex-body">
+      <div class="given"><strong>Datos</strong> Viga AB, L = 5 m. Apoyos en A y B. Cargas: 10 kN en C (x=1.5 m) y 10 kN en D (x=3.5 m). Simetría → Ra = Rb = 10 kN.</div>
+      <div class="sol-step"><div class="lbl">① Reacciones (por simetría)</div><span class="mono">Ra = Rb = (10+10)/2 = <span class="hl-g">10 kN</span></span></div>
+      <div class="sol-step"><div class="lbl">② Fuerza Cortante por tramos</div>
+        <span class="mono">
+          SF_A = +10 kN<br>
+          SF justo izq. de C = +10 kN<br>
+          SF justo der. de C = 10 − 10 = <span class="hl-b">0 kN</span><br>
+          SF justo izq. de D = 0 kN<br>
+          SF justo der. de D = 0 − 10 = <span class="hl-r">−10 kN</span><br>
+          SF en B = −10 + 10 = 0 ✓
+        </span>
+      </div>
+      <div class="sol-step"><div class="lbl">③ Momento Flector por tramos</div>
+        <span class="mono">
+          Tramo AC: M = 10x → M_A=0, M_C=10×1.5 = <span class="hl-o">15 kNm</span><br>
+          Tramo CD: M = 10x − 10(x−1.5) = 15 kNm (constante ← SFC=0)<br>
+          Tramo DB: M = −10x + 50 → M_D=15 kNm, M_B=0 ✓
+        </span>
+      </div>
+      <div class="answer"><strong>SFD:</strong> +10 kN (AC), 0 (CD), −10 kN (DB) &nbsp;|&nbsp; <strong>BM_max = 15 kNm</strong> constante en CD</div>
+    </div>
+  </div>
+
+  <!-- EJ 2.2 -->
+  <div class="example">
+    <div class="ex-header" onclick="toggleEx(this)">
+      <span class="ex-num">EJ 2.2</span>
+      <h4>Ménsula con 3 cargas puntuales escalonadas</h4>
+      <span class="ex-toggle">▼</span>
+    </div>
+    <div class="ex-body">
+      <div class="given"><strong>Datos</strong> Ménsula AD, L=4 m (libre en A, empotrada en D). Cargas: 5 kN en A, 4 kN en B (x=1 m), 3 kN en C (x=3 m). Sección medida desde A.</div>
+      <div class="sol-step"><div class="lbl">① SFC por tramos (sin reacciones, consideramos desde extremo libre)</div>
+        <span class="mono">
+          SF en A = −5 kN<br>
+          SF izq. B = −5 kN (sin carga en AB)<br>
+          SF der. B = −5 − 4 = <span class="hl-r">−9 kN</span><br>
+          SF izq. C = −9 kN<br>
+          SF der. C = −9 − 3 = <span class="hl-r">−12 kN</span><br>
+          (constante hasta D = empotramiento)
+        </span>
+      </div>
+      <div class="sol-step"><div class="lbl">② BM por tramos</div>
+        <span class="mono">
+          Tramo AB: M_x = −5x → M_A=0, M_B=−5 kNm<br>
+          Tramo BC: M_x = −5x − 4(x−1) → M_B=−5, M_C=−23 kNm<br>
+          Tramo CD: M_x = −5x − 4(x−1) − 3(x−3) → M_C=−23, M_D=−35 kNm
+        </span>
+      </div>
+      <div class="answer"><strong>BM máximo = −35 kNm</strong> en el empotramiento D</div>
+    </div>
+  </div>
+
+  <!-- EJ 2.3 -->
+  <div class="example">
+    <div class="ex-header" onclick="toggleEx(this)">
+      <span class="ex-num">EJ 2.3</span>
+      <h4>Ménsula con carga puntual + UDL (viga mixta)</h4>
+      <span class="ex-toggle">▼</span>
+    </div>
+    <div class="ex-body">
+      <div class="given"><strong>Datos</strong> Ménsula AE, L = 3 m (libre en A, fija en E). Carga puntual 10 kN en A. UDL de 10 kN/m en todo el tramo. Adicionalmente carga 20 kN en B (x=1 m).</div>
+      <div class="sol-step"><div class="lbl">① SFC — Tramo AB (0 ≤ x ≤ 1)</div>
+        <span class="mono">SF = −10 − 10x (lineal)<br>x=0: SF=−10 kN &nbsp;|&nbsp; x=1 (izq.B): SF=−20 kN</span>
+      </div>
+      <div class="sol-step"><div class="lbl">② SFC — Tramo BE (1 ≤ x ≤ 3)</div>
+        <span class="mono">SF = −10 − 20 − 10x = −30 − 10x (lineal)<br>x=1 (der.B): SF=−40 kN &nbsp;|&nbsp; x=3: SF=−60 kN</span>
+      </div>
+      <div class="sol-step"><div class="lbl">③ BMD — Tramo AB</div>
+        <span class="mono">M = −10x − 10x·(x/2) = −10x − 5x² (parabólico)<br>x=0: M=0 &nbsp;|&nbsp; x=1: M=−15 kNm</span>
+      </div>
+      <div class="sol-step"><div class="lbl">④ BMD — Tramo BE</div>
+        <span class="mono">M = −10x − 20(x−1) − 5x² (parabólico)<br>x=3: M = −30−40−45 = <span class="hl-r">−115 kNm</span></span>
+      </div>
+      <div class="answer"><strong>BM máximo = −115 kNm</strong> en el empotramiento</div>
+    </div>
+  </div>
+
+  <!-- EJ 2.4 -->
+  <div class="example">
+    <div class="ex-header" onclick="toggleEx(this)">
+      <span class="ex-num">EJ 2.4</span>
+      <h4>Viga en voladizo — punto de contraflexión con UDL + cargas puntuales</h4>
+      <span class="ex-toggle">▼</span>
+    </div>
+    <div class="ex-body">
+      <div class="given"><strong>Datos</strong> Viga DABC: UDL 2 kN/m en DA (x: −2→0), apoyo A en x=0, carga 10 kN en C (x=5), apoyo B en x=9, carga 2 kN en E (x=10). L total = 12 m entre D y E.</div>
+      <div class="sol-step"><div class="lbl">① Reacciones (ΣFy=0, ΣM_A=0)</div>
+        <span class="mono">Ra + Rb = 2×2 + 10 + 2 = 16 kN<br>9Ra + Rb = 90 → Ra = 9.25 kN, Rb = 6.75 kN</span>
+      </div>
+      <div class="sol-step"><div class="lbl">② Puntos de contraflexión (BM = 0)</div>
+        <span class="mono">Tramo AC: Mx = 5.25x − 14.5 = 0 → x = 14.5/5.25 = <span class="hl-o">2.76 m</span><br>Tramo CB: Mx = 4.75x − 6.75 = 0 → x = 6.75/4.75 = <span class="hl-o">1.42 m desde E</span></span>
+      </div>
+      <div class="answer"><strong>Dos puntos de contraflexión:</strong> x=2.76 m (entre A y C) y x=8.58 m (entre C y B)</div>
+    </div>
+  </div>
+
+  <!-- EJ 2.8 -->
+  <div class="example">
+    <div class="ex-header" onclick="toggleEx(this)">
+      <span class="ex-num">EJ 2.8</span>
+      <h4>Biapoyada: UDL sobre 5 m + carga puntual 30 kN — Ubicar BM máximo</h4>
+      <span class="ex-toggle">▼</span>
+    </div>
+    <div class="ex-body">
+      <div class="given"><strong>Datos</strong> Viga AB, L=8 m. UDL 20 kN/m en AC (0 a 5 m). Carga puntual 30 kN en D (x=7 m). Ra = 72.5 kN, Rb = 57.5 kN.</div>
+      <div class="sol-step"><div class="lbl">① Reacciones</div>
+        <span class="mono">ΣFy: Ra + Rb = 20×5 + 30 = 130 kN<br>ΣM_A: −Rb×8 + 30×7 + 20×5×2.5 = 0<br>Rb = (210+250)/8 = <span class="hl-g">57.5 kN</span>, Ra = <span class="hl-g">72.5 kN</span></span>
+      </div>
+      <div class="sol-step"><div class="lbl">② Localización de SF = 0 (zona AC)</div>
+        <span class="mono">SF = 72.5 − 20x = 0 → x = 72.5/20 = <span class="hl-o">3.625 m desde A</span></span>
+      </div>
+      <div class="sol-step"><div class="lbl">③ Momento flector máximo</div>
+        <span class="mono">BM_max = 72.5×3.625 − 10×3.625²<br>= 262.81 − 131.41 = <span class="hl-o">131.4 kNm</span></span>
+      </div>
+      <div class="answer"><strong>BM máximo = 131.4 kNm</strong> a 3.625 m del apoyo A</div>
+    </div>
+  </div>
+
+  <!-- EJ 2.13 -->
+  <div class="example">
+    <div class="ex-header" onclick="toggleEx(this)">
+      <span class="ex-num">EJ 2.13</span>
+      <h4>Viga con voladizos iguales — optimizar longitud para igualar momentos</h4>
+      <span class="ex-toggle">▼</span>
+    </div>
+    <div class="ex-body">
+      <div class="given"><strong>Datos</strong> Viga de 10 m con UDL 20 kN/m. Apoyada en C y D simétricamente, voladizos de longitud <strong>a</strong> en ambos extremos. Hallar <strong>a</strong> para que |BM_soporte| = |BM_centro|.</div>
+      <div class="sol-step"><div class="lbl">① Reacciones (simetría)</div>
+        <span class="mono">Rc = Rd = 20×10/2 = 100 kN</span>
+      </div>
+      <div class="sol-step"><div class="lbl">② Igualar momentos: |BM_C| = |BM_E_centro|</div>
+        <span class="mono">(20a)·(a/2) = 100(5−a) − (20×5)·(5/2)<br>10a² = 500 − 100a − 250<br>a² + 10a − 25 = 0</span>
+      </div>
+      <div class="sol-step"><div class="lbl">③ Resolver ecuación cuadrática</div>
+        <span class="mono">a = (−10 + √(100+100))/2 = <span class="hl-o">2.07 m</span></span>
+      </div>
+      <div class="answer"><strong>Voladizo óptimo = 2.07 m</strong> → BM en apoyos = BM en centro = 42.84 kNm</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── CONTRAFLEXURE ─── -->
+<section class="section fade-in" id="contraflexure">
+  <div class="section-header">
+    <span class="sec-num">⚡</span>
+    <h2>Punto de Contraflexión</h2>
+  </div>
+
+  <div class="theory">
+    <h3>¿Qué es el punto de contraflexión?</h3>
+    <p>Un <strong>punto de contraflexión</strong> (o punto de inflexión) es una sección de la viga donde el <strong>momento flector es exactamente cero</strong> y cambia de signo (de positivo a negativo o viceversa). En términos físicos, en ese punto la viga no tiene curvatura; es decir, no se dobla ni hacia arriba ni hacia abajo.</p>
+    <p>Es importante porque:</p>
+    <p>① Las barras de refuerzo en concreto armado pueden cambiar de disposición en ese punto.<br>
+    ② En ese punto la fibra neutra no tiene esfuerzo de flexión → se pueden colocar empalmes.<br>
+    ③ Indica la transición entre zonas de sagging (+) y hogging (−).</p>
+  </div>
+
+  <div class="callout">
+    <h4>Método para localizar el punto de contraflexión</h4>
+    <p>1. Obtén la expresión del BM en cada tramo de la viga.<br>
+    2. Iguala la expresión a cero: <strong>M_x = 0</strong>.<br>
+    3. Resuelve para x. Puede ser una ecuación lineal o cuadrática.<br>
+    4. Verifica que el valor de x cae dentro del tramo analizado.</p>
+  </div>
+
+  <div class="viz-wrap">
+    <canvas id="contraCanvas" width="700" height="280"></canvas>
+    <p style="font-size:.78rem;color:var(--text2);text-align:center;margin-top:8px">Viga con voladizo: los puntos <span style="color:var(--accent2)">●</span> marcan los puntos de contraflexión donde BM = 0</p>
+  </div>
+
+  <div class="kp"><div class="dot" style="background:var(--accent2)"></div><p>En vigas con voladizos, típicamente hay <strong>dos puntos de contraflexión</strong>: uno entre el apoyo y la zona de carga, y otro en el extremo del voladizo donde BM = 0 por condición de frontera libre.</p></div>
+  <div class="kp"><div class="dot"></div><p>Una viga simplemente apoyada sin voladizos con carga solo en el vano interior puede <strong>no tener</strong> punto de contraflexión si el BM es siempre positivo (sagging).</p></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── READING FROM SFD ─── -->
+<section class="section fade-in" id="reading">
+  <div class="section-header">
+    <span class="sec-num">📊</span>
+    <h2>Leer el Diagrama de Cargas desde el SFD</h2>
+  </div>
+
+  <div class="theory">
+    <h3>Relación inversa: del SFD al diagrama de cargas</h3>
+    <p>Las relaciones diferenciales permiten inferir la distribución de cargas <em>desde</em> el diagrama de SFC, sin conocer el diagrama de cargas original. Esta técnica es útil para verificar cálculos o reconstruir el diagrama de cargas a partir de mediciones experimentales.</p>
+  </div>
+
+  <table class="dtbl">
+    <thead>
+      <tr><th>Característica del SFD</th><th>Significado físico</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Tramo horizontal (constante)</td><td>No hay carga en esa zona</td></tr>
+      <tr><td>Salto abrupto hacia arriba de magnitud R</td><td>Reacción de apoyo = R (hacia arriba)</td></tr>
+      <tr><td>Salto abrupto hacia abajo de magnitud P</td><td>Carga puntual = P (hacia abajo)</td></tr>
+      <tr><td>Inclinación lineal (pendiente = w)</td><td>UDL de intensidad w kN/m</td></tr>
+      <tr><td>Parábola en el SFD</td><td>UVL (carga distribuida que varía linealmente)</td></tr>
+      <tr><td>SFD = 0 en un punto</td><td>BM es máximo o mínimo en ese punto</td></tr>
+      <tr><td>SFD cruza el cero</td><td>BM tiene extremo y cambia de concavidad</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout orange">
+    <h4>Ejemplo EJ 2.14 — Reconstruir el diagrama de cargas desde el SFD</h4>
+    <p>Dado el SFD de una viga de 10 m con valores: SFD(A)=19.5 kN, constante hasta C (x=3), cae 10 kN en C, constante hasta D (x=5), luego cae linealmente hasta −40.5 kN en B:</p>
+    <p>① SFD(A)=19.5 kN → reacción Ra = 19.5 kN.<br>
+    ② Sin variación A→C → sin cargas en ese tramo.<br>
+    ③ Salto de 10 kN en C → carga puntual 10 kN en x=3 m.<br>
+    ④ Sin variación C→D → sin cargas.<br>
+    ⑤ Pendiente en DB = (9.5+40.5)/(8−5) = 10 kN/m → UDL de 10 kN/m.<br>
+    ⑥ SFD(B)=−40.5 → reacción Rb = 40.5 kN.</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── QUIZ ─── -->
+<section class="section fade-in" id="quiz">
+  <div class="section-header">
+    <span class="sec-num">🧩</span>
+    <h2>Autoevaluación — Capítulo 2</h2>
+  </div>
+  <div id="quizContainer"></div>
+</section>
+
+</main>
+
+<!-- ═══════════════════ JAVASCRIPT ═══════════════════ -->
+<script>
+// ─── UTILS ───────────────────────────────────────
+function toggleNav(){ document.getElementById('sidebar').classList.toggle('open') }
+window.addEventListener('scroll',()=>{
+  const h=document.body.scrollHeight-window.innerHeight;
+  document.getElementById('prog').style.width=(window.scrollY/h*100)+'%';
+});
+const io=new IntersectionObserver(e=>e.forEach(el=>{if(el.isIntersecting)el.target.classList.add('visible')}),{threshold:.08});
+document.querySelectorAll('.fade-in').forEach(el=>io.observe(el));
+const navLinks=document.querySelectorAll('.sidebar a');
+const io2=new IntersectionObserver(e=>{
+  e.forEach(el=>{if(el.isIntersecting){
+    navLinks.forEach(l=>l.classList.remove('active'));
+    const a=document.querySelector(`.sidebar a[href="#${el.target.id}"]`);
+    if(a)a.classList.add('active');
+  }})
+},{threshold:.25});
+document.querySelectorAll('.section[id]').forEach(s=>io2.observe(s));
+navLinks.forEach(l=>l.addEventListener('click',()=>document.getElementById('sidebar').classList.remove('open')));
+
+function toggleEx(h){h.classList.toggle('open');h.nextElementSibling.classList.toggle('open')}
+
+// ─── COLORS ──────────────────────────────────────
+const C={bg:'#0a0f1a',surf:'#0f172a',surf2:'#1e293b',border:'#1e3a5f',
+  accent:'#0ea5e9',sfd:'#0ea5e9',bmd:'#f97316',react:'#22c55e',load:'#ef4444',
+  text:'#e2e8f0',text2:'#94a3b8',purple:'#a855f7',yellow:'#eab308'};
+
+// ─── HELPER DRAW ─────────────────────────────────
+function setupCanvas(id){
+  const c=document.getElementById(id);if(!c)return null;
+  const ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  return{ctx,W:c.width,H:c.height};
+}
+function arrow(ctx,x1,y1,x2,y2,color,w=2){
+  const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
+  if(len<1)return;
+  const ux=dx/len,uy=dy/len;
+  ctx.strokeStyle=color;ctx.lineWidth=w;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  const hw=6,hl=10;
+  ctx.fillStyle=color;ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-hl*ux+hw*uy,y2-hl*uy-hw*ux);
+  ctx.lineTo(x2-hl*ux-hw*uy,y2-hl*uy+hw*ux);
+  ctx.closePath();ctx.fill();
+}
+function label(ctx,x,y,txt,color,size=11,font='Inter'){
+  ctx.fillStyle=color;ctx.font=`${size}px ${font}`;
+  ctx.fillText(txt,x,y);
+}
+
+// ─── INTRO CANVAS ────────────────────────────────
+(function drawIntro(){
+  const d=setupCanvas('introCanvas');if(!d)return;
+  const{ctx,W,H}=d;
+  const bY=80,bX1=60,bX2=W-60,bL=bX2-bX1;
+  const sc=bL/7; // 7m span
+
+  // beam
+  ctx.fillStyle=C.surf2;ctx.strokeStyle=C.border;ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(bX1,bY-12,bL,24,3);ctx.fill();ctx.stroke();
+
+  // supports
+  function support(x,col){
+    ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x,bY+12);ctx.lineTo(x-14,bY+38);ctx.lineTo(x+14,bY+38);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=C.border;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-18,bY+38);ctx.lineTo(x+18,bY+38);ctx.stroke();
+  }
+  support(bX1,C.react);support(bX2,C.react);
+
+  // loads
+  const loads=[{x:1,v:30},{x:3,v:20},{x:5,v:20}];
+  loads.forEach(l=>{
+    const lx=bX1+l.x*sc;
+    arrow(ctx,lx,bY-55,lx,bY-12,C.load,2.5);
+    label(ctx,lx+4,bY-40,l.v+' kN',C.load,10);
+  });
+
+  // reaction labels
+  label(ctx,bX1-14,bY+52,'Ra=40',C.react,10);
+  label(ctx,bX2-14,bY+52,'Rb=20',C.react,10);
+
+  // section XX
+  const sx=bX1+4*sc;
+  ctx.strokeStyle=C.accent;ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
+  ctx.beginPath();ctx.moveTo(sx,bY-65);ctx.lineTo(sx,bY+65);ctx.stroke();
+  ctx.setLineDash([]);
+  label(ctx,sx+4,bY-58,'x=4m',C.accent,10);
+
+  // SFD area
+  const sfdY0=H-40,sfdScale=8;
+  ctx.fillStyle=C.surf;ctx.strokeStyle=C.border;ctx.lineWidth=1;
+  ctx.fillRect(bX1,sfdY0-60,bL,60);
+
+  ctx.strokeStyle=C.sfd;ctx.lineWidth=2;ctx.beginPath();
+  ctx.moveTo(bX1,sfdY0-40); // +40 (Ra=40)
+  ctx.lineTo(bX1+sc,sfdY0-40); // still +40 at x=1
+  ctx.lineTo(bX1+sc,sfdY0-10); // drop 30 → +10
+  ctx.lineTo(bX1+3*sc,sfdY0-10); // constant +10
+  ctx.lineTo(bX1+3*sc,sfdY0+10); // drop 20 → -10
+  ctx.lineTo(bX1+5*sc,sfdY0+10); // constant -10
+  ctx.lineTo(bX1+5*sc,sfdY0+30); // drop 20 → -30(?)
+  ctx.lineTo(bX2,sfdY0+20);
+  ctx.stroke();
+
+  // zero line
+  ctx.strokeStyle=C.border;ctx.lineWidth=1;ctx.setLineDash([3,2]);
+  ctx.beginPath();ctx.moveTo(bX1,sfdY0);ctx.lineTo(bX2,sfdY0);ctx.stroke();
+  ctx.setLineDash([]);
+
+  label(ctx,bX1-50,sfdY0-3,'SFD',C.sfd,10);
+  label(ctx,sx+4,sfdY0-8,'10 kN',C.accent,10);
+})();
+
+// ─── ELEMENT CANVAS ──────────────────────────────
+(function drawElement(){
+  const d=setupCanvas('elementCanvas');if(!d)return;
+  const{ctx,W,H}=d;
+  const ex=160,ey=H/2-25,ew=280,eh=50;
+
+  // element box
+  ctx.fillStyle=C.surf2;ctx.strokeStyle=C.border;ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.roundRect(ex,ey,ew,eh,3);ctx.fill();ctx.stroke();
+
+  // UDL on top
+  ctx.strokeStyle=C.load;ctx.lineWidth=1.5;
+  for(let i=0;i<9;i++){
+    const lx=ex+20+i*30;
+    arrow(ctx,lx,ey-28,lx,ey,C.load,1.5);
+  }
+  ctx.beginPath();ctx.moveTo(ex+10,ey-28);ctx.lineTo(ex+ew-10,ey-28);ctx.strokeStyle=C.load;ctx.stroke();
+  label(ctx,ex+ew/2-14,ey-32,'w kN/m',C.load,10);
+
+  // F left
+  arrow(ctx,ex-50,ey+eh/2,ex,ey+eh/2,C.sfd,2.5);
+  label(ctx,ex-48,ey+eh/2-8,'F',C.sfd,12,'JetBrains Mono');
+
+  // F+dF right
+  arrow(ctx,ex+ew+50,ey+eh/2,ex+ew,ey+eh/2,C.sfd,2.5);
+  label(ctx,ex+ew+6,ey+eh/2-8,'F+dF',C.sfd,11,'JetBrains Mono');
+
+  // M left (curve)
+  ctx.strokeStyle=C.bmd;ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(ex,ey+eh/2,18,Math.PI*0.6,Math.PI*1.4,true);ctx.stroke();
+  arrow(ctx,ex-4,ey+eh/2-18,ex+4,ey+eh/2-18,C.bmd,1.5);
+  label(ctx,ex-38,ey+eh/2-22,'M',C.bmd,12,'JetBrains Mono');
+
+  // M+dM right
+  ctx.beginPath();ctx.arc(ex+ew,ey+eh/2,18,Math.PI*1.6,Math.PI*2.4,false);ctx.stroke();
+  label(ctx,ex+ew+18,ey+eh/2-22,'M+dM',C.bmd,10,'JetBrains Mono');
+
+  // dx label
+  ctx.strokeStyle=C.text2;ctx.lineWidth=1;ctx.setLineDash([2,2]);
+  ctx.beginPath();ctx.moveTo(ex,ey+eh+18);ctx.lineTo(ex+ew,ey+eh+18);ctx.stroke();
+  ctx.setLineDash([]);
+  label(ctx,ex+ew/2-10,ey+eh+32,'dx',C.text2,12,'JetBrains Mono');
+
+  // equations
+  label(ctx,30,30,'ΣFy=0: F − w·dx − (F+dF) = 0',C.text2,11,'JetBrains Mono');
+  label(ctx,30,50,'→  dF/dx = w',C.sfd,12,'JetBrains Mono');
+  label(ctx,W-220,30,'ΣM=0: dM/dx = F',C.bmd,12,'JetBrains Mono');
+})();
+
+// ─── STANDARD CASE DIAGRAMS ──────────────────────
+function drawCase(canvasId, type){
+  const d=setupCanvas(canvasId);if(!d)return;
+  const{ctx,W,H}=d;
+  const PAD=50,beamY=75,beamH=16;
+  const bX1=PAD,bX2=W-PAD,bL=bX2-bX1;
+  const diagH=80;
+  const sfdY=beamY+beamH+50+diagH/2;
+  const bmdY=sfdY+diagH+50;
+
+  function fillDiag(pts,color,y0){
+    ctx.beginPath();ctx.moveTo(pts[0][0],y0);
+    pts.forEach(p=>ctx.lineTo(p[0],p[1]));
+    ctx.lineTo(pts[pts.length-1][0],y0);ctx.closePath();
+    ctx.fillStyle=color+'33';ctx.fill();
+    ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
+    pts.forEach(p=>ctx.lineTo(p[0],p[1]));
+    ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke();
+  }
+
+  // BEAM
+  ctx.fillStyle=C.surf2;ctx.strokeStyle=C.border2;ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(bX1,beamY,bL,beamH,3);ctx.fill();ctx.stroke();
+
+  const sc=bL; // normalized to beam length
+
+  // CASE SPECIFIC
+  if(type==='cant_point'){
+    // fixed wall
+    ctx.fillStyle=C.surf2;
+    for(let i=0;i<8;i++){ctx.strokeStyle=C.border2;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(bX2,beamY-5+i*6);ctx.lineTo(bX2+14,beamY-10+i*6);ctx.stroke()}
+    ctx.strokeStyle=C.border2;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bX2,beamY-8);ctx.lineTo(bX2,beamY+beamH+8);ctx.stroke();
+    // load arrow at free end
+    arrow(ctx,bX1,beamY-40,bX1,beamY,C.load,2.5);
+    label(ctx,bX1+4,beamY-20,'W',C.load,12,'JetBrains Mono');
+    // SFD constant
+    fillDiag([[bX1,sfdY-40],[bX2,sfdY-40]],C.sfd,sfdY);
+    label(ctx,bX1+4,sfdY-22,'−W',C.sfd,10,'JetBrains Mono');
+    // BMD linear
+    fillDiag([[bX1,bmdY],[bX2,bmdY-55]],C.bmd,bmdY);
+    label(ctx,bX2-28,bmdY-40,'−Wl',C.bmd,10,'JetBrains Mono');
+    label(ctx,bX1+4,bmdY+12,'0',C.text2,10,'JetBrains Mono');
+    // zero line label
+    ctx.strokeStyle=C.text2;ctx.lineWidth=1;ctx.setLineDash([2,2]);
+    ctx.beginPath();ctx.moveTo(bX1,sfdY);ctx.lineTo(bX2,sfdY);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(bX1,bmdY);ctx.lineTo(bX2,bmdY);ctx.stroke();
+    ctx.setLineDash([]);
+    label(ctx,bX1-28,sfdY+3,'SFD',C.sfd,9);
+    label(ctx,bX1-28,bmdY+3,'BMD',C.bmd,9);
+
+  } else if(type==='cant_udl'){
+    // wall
+    for(let i=0;i<8;i++){ctx.strokeStyle=C.border2;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(bX2,beamY-5+i*6);ctx.lineTo(bX2+14,beamY-10+i*6);ctx.stroke()}
+    ctx.strokeStyle=C.border2;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bX2,beamY-8);ctx.lineTo(bX2,beamY+beamH+8);ctx.stroke();
+    // UDL
+    for(let i=0;i<13;i++){const lx=bX1+i*(bL/12);arrow(ctx,lx,beamY-26,lx,beamY,C.load,1.5)}
+    ctx.strokeStyle=C.load;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(bX1,beamY-26);ctx.lineTo(bX2,beamY-26);ctx.stroke();
+    label(ctx,bX1+bL/2-14,beamY-32,'w kN/m',C.load,10);
+    // SFD linear
+    fillDiag([[bX1,sfdY],[bX2,sfdY-55]],C.sfd,sfdY);
+    label(ctx,bX2-22,sfdY-40,'−wl',C.sfd,10,'JetBrains Mono');
+    // BMD parabolic
+    const bpts=[];for(let i=0;i<=40;i++){const t=i/40;bpts.push([bX1+t*bL,bmdY-55*t*t])}
+    fillDiag(bpts,C.bmd,bmdY);
+    label(ctx,bX2-36,bmdY-42,'−wl²/2',C.bmd,10,'JetBrains Mono');
+    ctx.strokeStyle=C.text2;ctx.lineWidth=1;ctx.setLineDash([2,2]);
+    ctx.beginPath();ctx.moveTo(bX1,sfdY);ctx.lineTo(bX2,sfdY);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(bX1,bmdY);ctx.lineTo(bX2,bmdY);ctx.stroke();
+    ctx.setLineDash([]);
+    label(ctx,bX1-28,sfdY+3,'SFD',C.sfd,9);label(ctx,bX1-28,bmdY+3,'BMD',C.bmd,9);
+
+  } else if(type==='ss_point'){
+    // supports
+    function tri(x){ctx.fillStyle=C.react;ctx.beginPath();ctx.moveTo(x,beamY+beamH);ctx.lineTo(x-12,beamY+beamH+24);ctx.lineTo(x+12,beamY+beamH+24);ctx.closePath();ctx.fill()}
+    tri(bX1);tri(bX2);
+    // load at 0.4l
+    const lx=bX1+0.4*bL;
+    arrow(ctx,lx,beamY-40,lx,beamY,C.load,2.5);
+    label(ctx,lx+4,beamY-20,'W',C.load,12,'JetBrains Mono');
+    label(ctx,bX1+0.4*bL/2-4,beamY+beamH+36,'a',C.text2,10,'JetBrains Mono');
+    label(ctx,bX1+0.4*bL+0.3*bL-4,beamY+beamH+36,'b',C.text2,10,'JetBrains Mono');
+    // Ra Rb
+    arrow(ctx,bX1,beamY+beamH+22,bX1,beamY+beamH,C.react,2);
+    arrow(ctx,bX2,beamY+beamH+22,bX2,beamY+beamH,C.react,2);
+    label(ctx,bX1-18,beamY+beamH+36,'Ra',C.react,10);
+    label(ctx,bX2+4,beamY+beamH+36,'Rb',C.react,10);
+    // SFD
+    const sfPts=[[bX1,sfdY-36],[lx,sfdY-36],[lx,sfdY+24],[bX2,sfdY+24]];
+    fillDiag(sfPts,C.sfd,sfdY);
+    label(ctx,bX1+4,sfdY-20,'Wb/l',C.sfd,10,'JetBrains Mono');
+    label(ctx,lx+4,sfdY+14,'−Wa/l',C.sfd,10,'JetBrains Mono');
+    // BMD triangle
+    fillDiag([[bX1,bmdY],[lx,bmdY-52],[bX2,bmdY]],C.bmd,bmdY);
+    label(ctx,lx-28,bmdY-38,'Wab/l',C.bmd,10,'JetBrains Mono');
+    ctx.strokeStyle=C.text2;ctx.lineWidth=1;ctx.setLineDash([2,2]);
+    ctx.beginPath();ctx.moveTo(bX1,sfdY);ctx.lineTo(bX2,sfdY);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(bX1,bmdY);ctx.lineTo(bX2,bmdY);ctx.stroke();
+    ctx.setLineDash([]);
+    label(ctx,bX1-28,sfdY+3,'SFD',C.sfd,9);label(ctx,bX1-28,bmdY+3,'BMD',C.bmd,9);
+
+  } else if(type==='ss_udl'){
+    function tri2(x){ctx.fillStyle=C.react;ctx.beginPath();ctx.moveTo(x,beamY+beamH);ctx.lineTo(x-12,beamY+beamH+24);ctx.lineTo(x+12,beamY+beamH+24);ctx.closePath();ctx.fill()}
+    tri2(bX1);tri2(bX2);
+    for(let i=0;i<15;i++){const lx=bX1+i*(bL/14);arrow(ctx,lx,beamY-26,lx,beamY,C.load,1.5)}
+    ctx.strokeStyle=C.load;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(bX1,beamY-26);ctx.lineTo(bX2,beamY-26);ctx.stroke();
+    label(ctx,bX1+bL/2-14,beamY-32,'w kN/m',C.load,10);
+    arrow(ctx,bX1,beamY+beamH+22,bX1,beamY+beamH,C.react,2);
+    arrow(ctx,bX2,beamY+beamH+22,bX2,beamY+beamH,C.react,2);
+    label(ctx,bX1-22,beamY+beamH+36,'wl/2',C.react,10);label(ctx,bX2+4,beamY+beamH+36,'wl/2',C.react,10);
+    // SFD linear
+    fillDiag([[bX1,sfdY-40],[bX2,sfdY+40]],C.sfd,sfdY);
+    label(ctx,bX1+4,sfdY-25,'+wl/2',C.sfd,10,'JetBrains Mono');
+    label(ctx,bX2-36,sfdY+30,'−wl/2',C.sfd,10,'JetBrains Mono');
+    // BMD parabola
+    const bpts2=[];for(let i=0;i<=50;i++){const t=i/50;bpts2.push([bX1+t*bL,bmdY-55*4*t*(1-t)])}
+    fillDiag(bpts2,C.bmd,bmdY);
+    label(ctx,bX1+bL/2-18,bmdY-45,'wl²/8',C.bmd,10,'JetBrains Mono');
+    ctx.strokeStyle=C.text2;ctx.lineWidth=1;ctx.setLineDash([2,2]);
+    ctx.beginPath();ctx.moveTo(bX1,sfdY);ctx.lineTo(bX2,sfdY);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(bX1,bmdY);ctx.lineTo(bX2,bmdY);ctx.stroke();
+    ctx.setLineDash([]);
+    // zero crossing indicator
+    ctx.strokeStyle=C.yellow;ctx.lineWidth=1.5;ctx.setLineDash([3,2]);
+    ctx.beginPath();ctx.moveTo(bX1+bL/2,sfdY-5);ctx.lineTo(bX1+bL/2,sfdY+5);ctx.stroke();
+    ctx.setLineDash([]);
+    label(ctx,bX1+bL/2-8,sfdY-8,'SF=0',C.yellow,9);
+    label(ctx,bX1-28,sfdY+3,'SFD',C.sfd,9);label(ctx,bX1-28,bmdY+3,'BMD',C.bmd,9);
+  }
+
+  // axis labels
+  label(ctx,bX1-4,beamY-2,'A',C.text2,11,'JetBrains Mono');
+  label(ctx,bX2+4,beamY-2,'B',C.text2,11,'JetBrains Mono');
+}
+
+// Draw all 4 cases
+drawCase('c0canvas','cant_point');
+drawCase('c1canvas','cant_udl');
+drawCase('c2canvas','ss_point');
+drawCase('c3canvas','ss_udl');
+
+// ─── CASE TABS ────────────────────────────────────
+function showCase(idx,btn){
+  document.querySelectorAll('.case-tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.querySelectorAll('.case-panel').forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+
+// ─── BEAM GALLERY ────────────────────────────────
+const beamTypes=[
+  {name:'Viga Biapoyada (Simply Supported)',desc:'Dos apoyos simples. Sin momentos en los apoyos. Las más comunes en puentes y edificios.',color:C.accent,
+   svg:`<line x1="10" y1="45" x2="210" y2="45" stroke="#0ea5e9" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="10,45 0,65 20,65" fill="#22c55e"/> <polygon points="210,45 200,65 220,65" fill="#22c55e"/>
+        <line x1="0" y1="65" x2="20" y2="65" stroke="#2d4a6e" stroke-width="2"/> <line x1="200" y1="65" x2="220" y2="65" stroke="#2d4a6e" stroke-width="2"/>`},
+  {name:'Ménsula (Cantilever)',desc:'Un extremo empotrado (fijo), el otro libre. El empotramiento absorbe la reacción y el momento.',color:'#f97316',
+   svg:`<line x1="30" y1="45" x2="210" y2="45" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+        <rect x="10" y="28" width="20" height="34" fill="#1e293b" stroke="#2d4a6e" stroke-width="1.5"/>
+        <line x1="10" y1="28" x2="0" y2="38" stroke="#2d4a6e" stroke-width="1.5"/> <line x1="10" y1="36" x2="0" y2="46" stroke="#2d4a6e" stroke-width="1.5"/>
+        <line x1="10" y1="44" x2="0" y2="54" stroke="#2d4a6e" stroke-width="1.5"/> <line x1="10" y1="52" x2="0" y2="62" stroke="#2d4a6e" stroke-width="1.5"/>
+        <text x="185" y="38" fill="#f97316" font-size="10" font-family="Inter">libre</text>`},
+  {name:'Viga Empotrada (Fixed Beam)',desc:'Ambos extremos empotrados. Hiperestática — no se puede resolver solo con equilibrio estático.',color:'#a855f7',
+   svg:`<line x1="30" y1="45" x2="190" y2="45" stroke="#a855f7" stroke-width="4" stroke-linecap="round"/>
+        <rect x="5" y="28" width="20" height="34" fill="#1e293b" stroke="#2d4a6e" stroke-width="1.5"/>
+        <rect x="195" y="28" width="20" height="34" fill="#1e293b" stroke="#2d4a6e" stroke-width="1.5"/>
+        <line x1="5" y1="30" x2="-5" y2="40" stroke="#2d4a6e" stroke-width="1.5"/> <line x1="5" y1="42" x2="-5" y2="52" stroke="#2d4a6e" stroke-width="1.5"/>
+        <line x1="215" y1="30" x2="225" y2="40" stroke="#2d4a6e" stroke-width="1.5"/> <line x1="215" y1="42" x2="225" y2="52" stroke="#2d4a6e" stroke-width="1.5"/>`},
+  {name:'Viga en Voladizo (Overhanging)',desc:'Un extremo o ambos se extienden más allá del apoyo. Tiene puntos de contraflexión.',color:'#22c55e',
+   svg:`<line x1="10" y1="45" x2="220" y2="45" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="60,45 50,65 70,65" fill="#22c55e"/> <polygon points="160,45 150,65 170,65" fill="#22c55e"/>
+        <line x1="50" y1="65" x2="70" y2="65" stroke="#2d4a6e" stroke-width="2"/> <line x1="150" y1="65" x2="170" y2="65" stroke="#2d4a6e" stroke-width="2"/>
+        <text x="5" y="35" fill="#22c55e" font-size="9" font-family="Inter">voladizo</text> <text x="175" y="35" fill="#22c55e" font-size="9" font-family="Inter">voladizo</text>`},
+  {name:'Viga Continua (Continuous)',desc:'Más de dos apoyos. Hiperestática. Muy eficiente — BM se redistribuye entre apoyos.',color:'#eab308',
+   svg:`<line x1="10" y1="45" x2="210" y2="45" stroke="#eab308" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="10,45 0,65 20,65" fill="#22c55e"/> <polygon points="80,45 70,65 90,65" fill="#22c55e"/>
+        <polygon points="145,45 135,65 155,65" fill="#22c55e"/> <polygon points="210,45 200,65 220,65" fill="#22c55e"/>
+        <line x1="0" y1="65" x2="20" y2="65" stroke="#2d4a6e" stroke-width="2"/>
+        <line x1="200" y1="65" x2="220" y2="65" stroke="#2d4a6e" stroke-width="2"/>`},
+];
+
+const gallery=document.getElementById('beamGallery');
+beamTypes.forEach(b=>{
+  const div=document.createElement('div');div.className='beam-card';
+  div.innerHTML=`<svg width="220" height="75" viewBox="0 0 220 75">${b.svg}</svg><h4 style="color:${b.color}">${b.name}</h4><p>${b.desc}</p>`;
+  gallery.appendChild(div);
+});
+
+// ─── CONTRAFLEXURE CANVAS ─────────────────────────
+(function drawContra(){
+  const d=setupCanvas('contraCanvas');if(!d)return;
+  const{ctx,W,H}=d;
+  const bY=60,bX1=60,bX2=W-40,bL=bX2-bX1,sc=bL/8;
+  ctx.fillStyle=C.surf2;ctx.strokeStyle=C.border2;ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(bX1,bY,bL,16,3);ctx.fill();ctx.stroke();
+  function tri3(x){ctx.fillStyle=C.react;ctx.beginPath();ctx.moveTo(x,bY+16);ctx.lineTo(x-12,bY+36);ctx.lineTo(x+12,bY+36);ctx.closePath();ctx.fill()}
+  tri3(bX1+2*sc);tri3(bX1+5*sc);
+  label(ctx,bX1+2*sc-6,bY+48,'B',C.react,10);label(ctx,bX1+5*sc-4,bY+48,'D',C.react,10);
+  label(ctx,bX1-14,bY+8,'A',C.text2,10);label(ctx,bX2+4,bY+8,'E',C.text2,10);
+  // UDL
+  for(let i=0;i<17;i++){const lx=bX1+i*(bL/16);arrow(ctx,lx,bY-20,lx,bY,C.load,1.5)}
+  ctx.strokeStyle=C.load;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(bX1,bY-20);ctx.lineTo(bX2,bY-20);ctx.stroke();
+
+  // BMD curve
+  const bmY0=H-30,pts=[];
+  // approx BMD for overhang beam: negative at ends, positive in middle
+  for(let i=0;i<=100;i++){
+    const t=i/100,x=bX1+t*bL;
+    let bm;
+    if(t<0.25) bm=-(0.25-t)*4; // voladizo izq
+    else if(t<0.625) bm=4*(t-0.25)*(0.625-t)*12; // positive middle
+    else bm=-(t-0.625)*2.67; // voladizo der
+    pts.push([x,bmY0-bm*55]);
+  }
+  ctx.beginPath();ctx.moveTo(pts[0][0],bmY0);
+  pts.forEach(p=>ctx.lineTo(p[0],p[1]));
+  ctx.lineTo(pts[pts.length-1][0],bmY0);ctx.closePath();
+  ctx.fillStyle=C.bmd+'25';ctx.fill();
+  ctx.beginPath();pts.forEach((p,i)=>i===0?ctx.moveTo(p[0],p[1]):ctx.lineTo(p[0],p[1]));
+  ctx.strokeStyle=C.bmd;ctx.lineWidth=2.5;ctx.stroke();
+
+  // zero line
+  ctx.strokeStyle=C.text2;ctx.lineWidth=1;ctx.setLineDash([3,2]);
+  ctx.beginPath();ctx.moveTo(bX1,bmY0);ctx.lineTo(bX2,bmY0);ctx.stroke();ctx.setLineDash([]);
+  label(ctx,bX1-28,bmY0+4,'BMD',C.bmd,9);
+
+  // contraflexure dots
+  const cfX1=bX1+0.25*bL,cfX2=bX1+0.625*bL;
+  ctx.fillStyle=C.accent2;
+  ctx.beginPath();ctx.arc(cfX1,bmY0,6,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(cfX2,bmY0,6,0,Math.PI*2);ctx.fill();
+  label(ctx,cfX1-14,bmY0-12,'CF₁',C.accent2,10);
+  label(ctx,cfX2-14,bmY0-12,'CF₂',C.accent2,10);
+  label(ctx,bX1+bL/2-28,bmY0-52,'BM máximo (+)',C.bmd,10);
+  label(ctx,bX1+6,bmY0+18,'BM (−)',C.accent4,9);label(ctx,bX2-38,bmY0+18,'BM (−)',C.accent4,9);
+})();
+
+// ─── SIMULATOR ───────────────────────────────────
+function simUpdate(){
+  const type=document.getElementById('simType').value;
+  const L=parseFloat(document.getElementById('simL').value)||6;
+  const W=parseFloat(document.getElementById('simW').value)||0;
+  const a=Math.min(parseFloat(document.getElementById('simA').value)||2,L*0.99);
+  const w=parseFloat(document.getElementById('simUDL').value)||0;
+  drawSim(type,L,W,a,w);
+}
+
+function drawSim(type,L,W,a,w){
+  const d=setupCanvas('simCanvas');if(!d)return;
+  const{ctx,W:cW,H:cH}=d;
+  const PAD_L=70,PAD_R=40,beamY=80,beamH=18;
+  const bX1=PAD_L,bX2=cW-PAD_R,bL=bX2-bX1;
+  const sc=bL/L;
+  const sfdY=beamY+beamH+70,sfdH=90;
+  const bmdY=sfdY+sfdH+60,bmdH=90;
+  const isCant=type.startsWith('cant');
+  const hasPoint=type.includes('point')||type.includes('both');
+  const hasUDL=type.includes('udl')||type.includes('both');
+
+  // ── REACTIONS ──
+  let Ra=0,Rb=0,Ma_fix=0;
+  if(!isCant){
+    if(hasPoint&&!hasUDL){const b=L-a;Ra=W*b/L;Rb=W*a/L}
+    else if(!hasPoint&&hasUDL){Ra=Rb=w*L/2}
+    else if(hasPoint&&hasUDL){const b=L-a;Ra=w*L/2+W*b/L;Rb=w*L/2+W*a/L}
+  } else {
+    // For cantilever, reaction at fixed end = total load, moment at fixed end
+    const totalV=W+(hasUDL?w*L:0);
+    Rb=totalV; // fixed end at B
+    Ma_fix=hasPoint?W*L:0;
+    if(hasUDL) Ma_fix+=w*L*L/2;
+    if(hasPoint&&hasUDL) Ma_fix=W*L+w*L*L/2;
+  }
+
+  // ── SFD FUNCTION ──
+  function SF(x){
+    if(!isCant){
+      let s=Ra;
+      if(hasUDL) s-=w*x;
+      if(hasPoint&&x>a) s-=W;
+      return s;
+    } else {
+      let s=0;
+      if(hasPoint) s-=W;
+      if(hasUDL) s-=w*x;
+      return s;
+    }
+  }
+
+  // ── BM FUNCTION ──
+  function BM(x){
+    if(!isCant){
+      let m=Ra*x;
+      if(hasUDL) m-=w*x*x/2;
+      if(hasPoint&&x>a) m-=W*(x-a);
+      return m;
+    } else {
+      let m=0;
+      if(hasPoint) m-=W*x;
+      if(hasUDL) m-=w*x*x/2;
+      return m;
+    }
+  }
+
+  // ── SAMPLE ──
+  const N=200;const xs=[],sfs=[],bms=[];
+  for(let i=0;i<=N;i++){const x=i/N*L;xs.push(x);sfs.push(SF(x));bms.push(BM(x))}
+  const sfMax=Math.max(...sfs.map(Math.abs))||1;
+  const bmMax=Math.max(...bms.map(Math.abs))||1;
+
+  function xToC(x){return bX1+x/L*bL}
+  function sfToC(v){return sfdY-v/sfMax*sfdH*0.9}
+  function bmToC(v){return bmdY-v/bmMax*bmdH*0.9}
+
+  // ── DRAW BEAM ──
+  ctx.fillStyle=C.surf2;ctx.strokeStyle=C.border2;ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(bX1,beamY,bL,beamH,3);ctx.fill();ctx.stroke();
+
+  if(!isCant){
+    // supports
+    [bX1,bX2].forEach(bx=>{
+      ctx.fillStyle=C.react;ctx.beginPath();ctx.moveTo(bx,beamY+beamH);ctx.lineTo(bx-13,beamY+beamH+26);ctx.lineTo(bx+13,beamY+beamH+26);ctx.closePath();ctx.fill();
+    });
+    label(ctx,bX1-16,beamY+beamH+42,`Ra=${Ra.toFixed(1)} kN`,C.react,9);
+    label(ctx,bX2+2,beamY+beamH+42,`Rb=${Rb.toFixed(1)} kN`,C.react,9);
+  } else {
+    // wall at B
+    for(let i=0;i<8;i++){ctx.strokeStyle=C.border2;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(bX2,beamY-6+i*7);ctx.lineTo(bX2+14,beamY-10+i*7);ctx.stroke()}
+    ctx.strokeStyle=C.border2;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bX2,beamY-8);ctx.lineTo(bX2,beamY+beamH+8);ctx.stroke();
+    label(ctx,bX2+2,beamY+beamH+20,`R=${Rb.toFixed(1)} kN`,C.react,9);
+  }
+
+  // loads
+  if(hasPoint){
+    const lx=isCant?bX1:xToC(a);
+    arrow(ctx,lx,beamY-36,lx,beamY,C.load,2.5);
+    label(ctx,lx+4,beamY-16,`${W} kN`,C.load,10);
+  }
+  if(hasUDL){
+    for(let i=0;i<13;i++){const lx=bX1+i*(bL/12);arrow(ctx,lx,beamY-26,lx,beamY,C.load,1.5)}
+    ctx.strokeStyle=C.load;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(bX1,beamY-26);ctx.lineTo(bX2,beamY-26);ctx.stroke();
+    label(ctx,bX1+bL/2-18,beamY-33,`${w} kN/m`,C.load,9);
+  }
+
+  // ── SFD ──
+  const grid=ctx.createLinearGradient(0,sfdY-sfdH,0,sfdY+sfdH);
+  grid.addColorStop(0,C.sfd+'44');grid.addColorStop(1,C.sfd+'08');
+  ctx.beginPath();ctx.moveTo(xToC(xs[0]),sfdY);
+  xs.forEach((x,i)=>ctx.lineTo(xToC(x),sfToC(sfs[i])));
+  ctx.lineTo(xToC(xs[xs.length-1]),sfdY);ctx.closePath();
+  ctx.fillStyle=grid;ctx.fill();
+  ctx.beginPath();ctx.moveTo(xToC(xs[0]),sfToC(sfs[0]));
+  xs.forEach((x,i)=>ctx.lineTo(xToC(x),sfToC(sfs[i])));
+  ctx.strokeStyle=C.sfd;ctx.lineWidth=2.5;ctx.stroke();
+
+  // SFD zero line
+  ctx.strokeStyle=C.border;ctx.lineWidth=1;ctx.setLineDash([3,2]);
+  ctx.beginPath();ctx.moveTo(bX1,sfdY);ctx.lineTo(bX2,sfdY);ctx.stroke();ctx.setLineDash([]);
+  label(ctx,bX1-52,sfdY+4,'SFD',C.sfd,10);
+
+  // ── BMD ──
+  const bgrad=ctx.createLinearGradient(0,bmdY-bmdH,0,bmdY+bmdH);
+  bgrad.addColorStop(0,C.bmd+'44');bgrad.addColorStop(1,C.bmd+'08');
+  ctx.beginPath();ctx.moveTo(xToC(xs[0]),bmdY);
+  xs.forEach((x,i)=>ctx.lineTo(xToC(x),bmToC(bms[i])));
+  ctx.lineTo(xToC(xs[xs.length-1]),bmdY);ctx.closePath();
+  ctx.fillStyle=bgrad;ctx.fill();
+  ctx.beginPath();ctx.moveTo(xToC(xs[0]),bmToC(bms[0]));
+  xs.forEach((x,i)=>ctx.lineTo(xToC(x),bmToC(bms[i])));
+  ctx.strokeStyle=C.bmd;ctx.lineWidth=2.5;ctx.stroke();
+
+  ctx.strokeStyle=C.border;ctx.lineWidth=1;ctx.setLineDash([3,2]);
+  ctx.beginPath();ctx.moveTo(bX1,bmdY);ctx.lineTo(bX2,bmdY);ctx.stroke();ctx.setLineDash([]);
+  label(ctx,bX1-52,bmdY+4,'BMD',C.bmd,10);
+
+  // ── X-AXIS LABELS ──
+  for(let i=0;i<=Math.min(L,10);i++){
+    const lx=xToC(i);
+    ctx.strokeStyle=C.border;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(lx,bmdY+bmdH*0.9+2);ctx.lineTo(lx,bmdY+bmdH*0.9+7);ctx.stroke();
+    label(ctx,lx-3,bmdY+bmdH*0.9+18,i,C.text2,9);
+  }
+  label(ctx,bX1+bL/2-6,bmdY+bmdH*0.9+30,'x (m)',C.text2,9);
+
+  // ── RESULTS ──
+  const sfV=sfs.map(Math.abs),bmV=bms.map(Math.abs);
+  const sfMaxVal=Math.max(...sfV);
+  const bmMaxVal=Math.max(...bmV);
+  const sfMaxX=xs[sfs.map(Math.abs).indexOf(sfMaxVal)];
+  const bmMaxX=xs[bms.map(Math.abs).indexOf(bmMaxVal)];
+
+  const res=document.getElementById('simResults');
+  res.innerHTML=`
+    <div class="sim-result-item"><span class="val" style="color:${C.react}">${Ra.toFixed(2)}</span><span class="lbl">Ra (kN)</span></div>
+    <div class="sim-result-item"><span class="val" style="color:${C.react}">${Rb.toFixed(2)}</span><span class="lbl">${isCant?'Reacción fija':'Rb'} (kN)</span></div>
+    <div class="sim-result-item"><span class="val" style="color:${C.sfd}">${sfMaxVal.toFixed(2)}</span><span class="lbl">|SF| máx (kN)</span></div>
+    <div class="sim-result-item"><span class="val" style="color:${C.bmd}">${bmMaxVal.toFixed(2)}</span><span class="lbl">|BM| máx (kNm)</span></div>
+    <div class="sim-result-item"><span class="val" style="color:${C.sfd}">${sfMaxX.toFixed(2)}</span><span class="lbl">x SF_máx (m)</span></div>
+    <div class="sim-result-item"><span class="val" style="color:${C.bmd}">${bmMaxX.toFixed(2)}</span><span class="lbl">x BM_máx (m)</span></div>
+  `;
+  document.getElementById('simInfo').textContent='Haz clic en "Calcular" o cambia los parámetros para actualizar en tiempo real.';
+}
+simUpdate();
+
+// ─── QUIZ ─────────────────────────────────────────
+const quizData=[
+  {q:'¿Qué forma tiene el diagrama SFD de una ménsula con UDL sobre toda su longitud?',
+   opts:['Rectangular (constante)','Triangular (lineal, de 0 a −wl)','Parabólico','Trapezoidal'],
+   ans:1,exp:'Con UDL en ménsula: SF = −wx. Varía linealmente de 0 en el extremo libre hasta −wl en el empotramiento → triángulo.'},
+  {q:'Para una viga biapoyada de 8 m con UDL de 5 kN/m, el momento flector máximo es:',
+   opts:['40 kNm','20 kNm','10 kNm','80 kNm'],
+   ans:0,exp:'BM_max = wl²/8 = 5×8²/8 = 5×64/8 = 40 kNm. Ocurre en el centro.'},
+  {q:'Si el SFD de una viga muestra un tramo perfectamente horizontal, significa que en esa zona:',
+   opts:['Hay una UDL','Hay una carga puntual','No hay carga','El BM es cero'],
+   ans:2,exp:'dF/dx = w. Si SF es constante (horizontal), entonces w = 0 → sin carga distribuida en esa zona.'},
+  {q:'El punto de contraflexión en una viga es donde:',
+   opts:['La fuerza cortante es máxima','El momento flector es cero y cambia de signo','La deflexión es máxima','La reacción del apoyo actúa'],
+   ans:1,exp:'Por definición: punto donde BM = 0 y pasa de positivo a negativo (o viceversa). La viga cambia de concavidad.'},
+  {q:'Viga biapoyada L=10 m, carga puntual W=60 kN a 4 m del apoyo A. ¿Cuál es Ra?',
+   opts:['36 kN','24 kN','30 kN','20 kN'],
+   ans:0,exp:'Ra = W·b/l = 60×(10−4)/10 = 60×6/10 = 36 kN. Rb = 60×4/10 = 24 kN. Verif: 36+24=60 ✓'},
+  {q:'¿Cuál es el BM en el punto de aplicación de la carga W en el ejercicio anterior (a=4m)?',
+   opts:['144 kNm','120 kNm','96 kNm','240 kNm'],
+   ans:0,exp:'BM_max = Ra·a = 36×4 = 144 kNm. También: Wab/l = 60×4×6/10 = 144 kNm ✓'},
+  {q:'La relación fundamental dM/dx = F implica que:',
+   opts:['El BM máximo ocurre donde la SFC es máxima','El BM máximo ocurre donde la SFC es cero','El BM y SFC son siempre iguales','El BM es la derivada de la SFC'],
+   ans:1,exp:'dM/dx = F. Para un extremo (máximo o mínimo) del BMD se requiere dM/dx = 0, es decir F = 0. Por eso el BM máximo coincide con SF = 0.'},
+  {q:'Una ménsula de longitud l con carga puntual W en el extremo libre tiene el momento máximo:',
+   opts:['Wl/4 en el centro','Wl/2 a la mitad','Wl en el empotramiento','0 en todos lados'],
+   ans:2,exp:'BM = −Wx. En x = l (empotramiento): BM = −Wl. Ese es el máximo y explica por qué las ménsulas largas son costosas en material.'},
+];
+
+const qc=document.getElementById('quizContainer');
+quizData.forEach((q,qi)=>{
+  const div=document.createElement('div');div.className='quiz-box';
+  div.innerHTML=`<div class="quiz-q">${qi+1}. ${q.q}</div>
+    <div class="quiz-opts">${q.opts.map((o,i)=>`<button class="quiz-opt" onclick="ansQ(this,${qi},${i})">${o}</button>`).join('')}</div>
+    <div class="quiz-fb" id="qfb${qi}"></div>`;
+  qc.appendChild(div);
+});
+function ansQ(btn,qi,chosen){
+  const q=quizData[qi];
+  btn.parentElement.querySelectorAll('.quiz-opt').forEach((o,i)=>{
+    o.disabled=true;
+    if(i===q.ans)o.classList.add('correct');
+    else if(i===chosen&&chosen!==q.ans)o.classList.add('wrong');
+  });
+  const fb=document.getElementById('qfb'+qi);
+  fb.innerHTML=`<span style="color:${chosen===q.ans?'#22c55e':'#ef4444'}">${chosen===q.ans?'✅ ¡Correcto!':'❌ Incorrecto.'}</span> ${q.exp}`;
+  fb.classList.add('show');
+}
+
+// ─── roundRect polyfill ───────────────────────────
+if(!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
+    this.beginPath();
+    this.moveTo(x+r,y);this.lineTo(x+w-r,y);this.quadraticCurveTo(x+w,y,x+w,y+r);
+    this.lineTo(x+w,y+h-r);this.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    this.lineTo(x+r,y+h);this.quadraticCurveTo(x,y+h,x,y+h-r);
+    this.lineTo(x,y+r);this.quadraticCurveTo(x,y,x+r,y);
+    this.closePath();
+  };
+}
+</script>
+</body>
+</html>

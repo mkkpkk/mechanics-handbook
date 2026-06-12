@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ingeniería Mecánica & Mecatrónica — Handbook Interactivo</title>
+<meta name="description" content="Guía interactiva y visual del handbook de Ingeniería Mecánica y Mecatrónica. Capítulos con simuladores, calculadoras y ejemplos resueltos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & BASE ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: #060d1a;
+  color: #e2e8f0;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ── TOKENS ── */
+:root {
+  --bg: #060d1a;
+  --surface: #0d1825;
+  --surface2: #162032;
+  --border: #1a3050;
+  --border2: #1e3a5f;
+  --text: #e2e8f0;
+  --text2: #64748b;
+  --text3: #94a3b8;
+  --blue: #3b82f6;
+  --orange: #f97316;
+  --green: #22c55e;
+  --purple: #a855f7;
+  --cyan: #06b6d4;
+  --yellow: #eab308;
+  --red: #ef4444;
+}
+
+/* ── NOISE TEXTURE ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: 56px;
+  background: rgba(6,13,26,.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 32px;
+  gap: 32px;
+}
+.nav-logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .78rem; font-weight: 500;
+  color: var(--blue);
+  letter-spacing: 1px;
+  text-decoration: none;
+  display: flex; align-items: center; gap: 8px;
+}
+.nav-logo .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+.nav-links { display: flex; gap: 24px; margin-left: auto; }
+.nav-links a { font-size: .8rem; color: var(--text2); text-decoration: none; transition: color .2s; }
+.nav-links a:hover { color: var(--text); }
+.nav-badge {
+  background: rgba(59,130,246,.12);
+  border: 1px solid rgba(59,130,246,.25);
+  color: var(--blue);
+  font-size: .68rem; font-weight: 700;
+  padding: 3px 10px; border-radius: 20px;
+  letter-spacing: 1px; text-transform: uppercase;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 100px 24px 80px;
+  position: relative;
+  text-align: center;
+}
+.hero-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .72rem; font-weight: 500;
+  color: var(--text2); letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.6rem, 6vw, 5rem);
+  font-weight: 900;
+  line-height: 1.08;
+  max-width: 820px;
+  margin-bottom: 6px;
+}
+.hero h1 em {
+  font-style: italic;
+  color: var(--blue);
+}
+.hero h1 .line2 { color: var(--orange); }
+.hero-sub {
+  font-size: 1.05rem; color: var(--text3);
+  max-width: 520px; margin: 20px auto 48px;
+}
+
+/* BEAM ANIMATION */
+.beam-stage {
+  width: min(700px, 90vw);
+  height: 160px;
+  position: relative;
+  margin-bottom: 48px;
+}
+#beamCanvas { display: block; }
+
+/* STATS ROW */
+.stats {
+  display: flex; gap: 0;
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 48px;
+  background: var(--surface);
+}
+.stat {
+  padding: 16px 28px;
+  border-right: 1px solid var(--border);
+  text-align: center;
+  flex: 1;
+}
+.stat:last-child { border-right: none; }
+.stat-n {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.5rem; font-weight: 500;
+  color: var(--blue); display: block;
+}
+.stat-l { font-size: .7rem; color: var(--text2); text-transform: uppercase; letter-spacing: .5px; }
+
+/* CTA */
+.hero-cta {
+  display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+}
+.btn-primary {
+  background: var(--blue); color: white;
+  border: none; border-radius: 8px;
+  padding: 13px 28px; cursor: pointer;
+  font-size: .9rem; font-weight: 600;
+  text-decoration: none; display: inline-flex;
+  align-items: center; gap: 8px;
+  transition: background .2s, transform .15s, box-shadow .2s;
+  box-shadow: 0 0 0 0 rgba(59,130,246,.4);
+}
+.btn-primary:hover { background: #2563eb; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(59,130,246,.3); }
+.btn-secondary {
+  background: transparent; color: var(--text2);
+  border: 1px solid var(--border2);
+  border-radius: 8px; padding: 13px 24px;
+  cursor: pointer; font-size: .9rem;
+  text-decoration: none;
+  transition: border-color .2s, color .2s;
+  display: inline-block;
+}
+.btn-secondary:hover { border-color: var(--blue); color: var(--text); }
+
+/* ── SECTION LAYOUT ── */
+section { position: relative; z-index: 1; }
+.section-label {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 48px;
+}
+.section-label::before {
+  content: '';
+  width: 32px; height: 1px;
+  background: var(--border2);
+}
+.section-label span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .68rem; color: var(--text2);
+  text-transform: uppercase; letter-spacing: 2px;
+}
+.section-label::after {
+  content: '';
+  flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--border2), transparent);
+}
+
+/* ── CHAPTER TRACK ── */
+.track-section {
+  max-width: 860px; margin: 0 auto;
+  padding: 80px 24px;
+}
+.track {
+  position: relative;
+  padding-left: 40px;
+}
+.track::before {
+  content: '';
+  position: absolute; left: 10px; top: 12px; bottom: 12px;
+  width: 1px;
+  background: linear-gradient(180deg, var(--blue), var(--border2) 60%, transparent);
+}
+
+.chapter-item {
+  position: relative;
+  margin-bottom: 28px;
+}
+.chapter-dot {
+  position: absolute;
+  left: -35px; top: 14px;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  border: 2px solid;
+  background: var(--bg);
+  transition: transform .2s;
+}
+.chapter-item:hover .chapter-dot { transform: scale(1.4); }
+
+.chapter-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  text-decoration: none;
+  display: block;
+  transition: border-color .25s, background .25s, transform .2s;
+  position: relative;
+  overflow: hidden;
+}
+.chapter-card::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px;
+  border-radius: 3px 0 0 3px;
+  transition: opacity .25s;
+  opacity: 0;
+}
+.chapter-card:hover::before { opacity: 1; }
+.chapter-card:hover {
+  background: var(--surface2);
+  transform: translateX(4px);
+}
+
+/* Color themes per chapter */
+.ch-blue  { border-color: rgba(59,130,246,.15);  }
+.ch-blue .chapter-dot  { border-color: var(--blue);  background: rgba(59,130,246,.15);  }
+.ch-blue  .chapter-card:hover { border-color: rgba(59,130,246,.5);  }
+.ch-blue  .chapter-card::before { background: var(--blue);  }
+.ch-blue  .ch-num { color: var(--blue);  }
+
+.ch-orange { border-color: rgba(249,115,22,.15); }
+.ch-orange .chapter-dot { border-color: var(--orange); background: rgba(249,115,22,.15); }
+.ch-orange .chapter-card:hover { border-color: rgba(249,115,22,.5); }
+.ch-orange .chapter-card::before { background: var(--orange); }
+.ch-orange .ch-num { color: var(--orange); }
+
+.ch-cyan  { border-color: rgba(6,182,212,.12);  }
+.ch-cyan .chapter-dot  { border-color: var(--cyan);  background: rgba(6,182,212,.1);   }
+.ch-cyan  .chapter-card:hover { border-color: rgba(6,182,212,.35);  }
+.ch-cyan  .chapter-card::before { background: var(--cyan);  }
+.ch-cyan  .ch-num { color: var(--cyan);  }
+
+.ch-purple { border-color: rgba(168,85,247,.12); }
+.ch-purple .chapter-dot { border-color: var(--purple); background: rgba(168,85,247,.1); }
+.ch-purple .chapter-card:hover { border-color: rgba(168,85,247,.35); }
+.ch-purple .chapter-card::before { background: var(--purple); }
+.ch-purple .ch-num { color: var(--purple); }
+
+.ch-green { border-color: rgba(34,197,94,.12);  }
+.ch-green .chapter-dot  { border-color: var(--green);  background: rgba(34,197,94,.1);  }
+.ch-green .chapter-card:hover { border-color: rgba(34,197,94,.35);  }
+.ch-green .chapter-card::before { background: var(--green);  }
+.ch-green .ch-num { color: var(--green);  }
+
+.ch-yellow { border-color: rgba(234,179,8,.12); }
+.ch-yellow .chapter-dot { border-color: var(--yellow); background: rgba(234,179,8,.1); }
+.ch-yellow .chapter-card:hover { border-color: rgba(234,179,8,.35); }
+.ch-yellow .chapter-card::before { background: var(--yellow); }
+.ch-yellow .ch-num { color: var(--yellow); }
+
+.ch-red { border-color: rgba(239,68,68,.12); }
+.ch-red .chapter-dot { border-color: var(--red); background: rgba(239,68,68,.1); }
+.ch-red .chapter-card:hover { border-color: rgba(239,68,68,.35); }
+.ch-red .chapter-card::before { background: var(--red); }
+.ch-red .ch-num { color: var(--red); }
+
+/* locked / coming soon chapters */
+.ch-locked .chapter-card { cursor: default; opacity: .55; }
+.ch-locked .chapter-card:hover { transform: none; background: var(--surface); border-color: var(--border); }
+.ch-locked .chapter-card::before { display: none; }
+
+.ch-header {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 10px;
+}
+.ch-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .7rem; font-weight: 600;
+  background: currentColor;
+  color: white !important;
+  padding: 3px 8px; border-radius: 4px;
+  opacity: .9;
+  /* override color with parent */
+  filter: none;
+}
+.ch-num-wrap {
+  /* wrapper to carry the color */
+}
+.ch-title {
+  font-size: 1rem; font-weight: 600;
+  color: var(--text); flex: 1;
+}
+.ch-status {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .65rem; letter-spacing: 1px;
+  padding: 3px 8px; border-radius: 4px;
+  text-transform: uppercase;
+}
+.status-live {
+  background: rgba(34,197,94,.12);
+  color: var(--green);
+  border: 1px solid rgba(34,197,94,.25);
+}
+.status-soon {
+  background: rgba(100,116,139,.1);
+  color: var(--text2);
+  border: 1px solid rgba(100,116,139,.2);
+}
+.ch-desc { font-size: .83rem; color: var(--text3); margin-bottom: 12px; }
+.ch-tags {
+  display: flex; gap: 6px; flex-wrap: wrap;
+}
+.tag {
+  font-size: .68rem;
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  padding: 2px 8px; border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.ch-arrow {
+  color: var(--text2); font-size: 1rem;
+  transition: transform .2s, color .2s;
+  margin-left: auto;
+}
+.chapter-card:hover .ch-arrow { transform: translateX(4px); }
+
+/* ── FEATURES STRIP ── */
+.features {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  padding: 48px 24px;
+}
+.features-inner {
+  max-width: 860px; margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 24px;
+}
+.feature { text-align: center; padding: 8px; }
+.feat-icon { font-size: 1.8rem; margin-bottom: 10px; }
+.feat-title { font-size: .88rem; font-weight: 600; margin-bottom: 4px; }
+.feat-desc { font-size: .78rem; color: var(--text2); }
+
+/* ── FOOTER ── */
+footer {
+  max-width: 860px; margin: 0 auto;
+  padding: 60px 24px 48px;
+  border-top: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  align-items: center; gap: 16px;
+  text-align: center;
+}
+.footer-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem; font-weight: 700;
+  color: var(--text2);
+}
+.footer-meta { font-size: .78rem; color: var(--text2); }
+.footer-meta a { color: var(--blue); text-decoration: none; }
+.footer-meta a:hover { text-decoration: underline; }
+.footer-chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.footer-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .65rem; color: var(--text2);
+  border: 1px solid var(--border); border-radius: 20px;
+  padding: 3px 10px;
+}
+
+/* ── SCROLL FADE ── */
+.fade-up {
+  opacity: 0; transform: translateY(24px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.fade-up.in { opacity: 1; transform: none; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  .stats { flex-direction: column; }
+  .stat { border-right: none; border-bottom: 1px solid var(--border); }
+  .stat:last-child { border-bottom: none; }
+  .nav-links { display: none; }
+  .hero h1 { font-size: 2.2rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">
+    <span class="dot"></span>
+    MEM.HANDBOOK
+  </a>
+  <div class="nav-links">
+    <a href="#chapters">Capítulos</a>
+    <a href="#features">Características</a>
+    <a href="https://github.com" target="_blank">GitHub ↗</a>
+  </div>
+  <span class="nav-badge">Interactivo</span>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+
+  <!-- Animated beam canvas -->
+  <div class="beam-stage">
+    <canvas id="beamCanvas" width="700" height="160"></canvas>
+  </div>
+
+  <p class="hero-eyebrow">D. Kumar · Mercury Learning &amp; Information · 2022</p>
+  <h1>
+    <em>Ingeniería Mecánica</em><br>
+    <span class="line2">&amp; Mecatrónica</span>
+  </h1>
+  <p class="hero-sub">El handbook completo convertido en un sitio interactivo. Teoría profunda, simuladores en vivo, calculadoras y ejemplos paso a paso para cada capítulo.</p>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-n">11</span>
+      <span class="stat-l">Capítulos</span>
+    </div>
+    <div class="stat">
+      <span class="stat-n">562</span>
+      <span class="stat-l">Páginas</span>
+    </div>
+    <div class="stat">
+      <span class="stat-n" style="color:var(--green)">2</span>
+      <span class="stat-l">Disponibles</span>
+    </div>
+    <div class="stat">
+      <span class="stat-n" style="color:var(--orange)">∞</span>
+      <span class="stat-l">Calculadoras</span>
+    </div>
+  </div>
+
+  <div class="hero-cta">
+    <a href="#chapters" class="btn-primary">
+      Ver Capítulos
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    </a>
+    <a href="./chapter1_stresses_strains.html" class="btn-secondary">Comenzar con Cap. 1 →</a>
+  </div>
+
+</section>
+
+<!-- FEATURES STRIP -->
+<div class="features fade-up" id="features">
+  <div class="features-inner">
+    <div class="feature">
+      <div class="feat-icon">🎮</div>
+      <div class="feat-title">Simuladores en Vivo</div>
+      <div class="feat-desc">Modifica parámetros y observa cómo cambian los diagramas en tiempo real.</div>
+    </div>
+    <div class="feature">
+      <div class="feat-icon">📐</div>
+      <div class="feat-title">Matemáticas Visuales</div>
+      <div class="feat-desc">Cada ecuación explicada con diagramas interactivos y animaciones canvas.</div>
+    </div>
+    <div class="feature">
+      <div class="feat-icon">🧮</div>
+      <div class="feat-title">Calculadoras</div>
+      <div class="feat-desc">Ingresa datos reales y obtén esfuerzos, deformaciones y reacciones al instante.</div>
+    </div>
+    <div class="feature">
+      <div class="feat-icon">📖</div>
+      <div class="feat-title">Teoría Profunda</div>
+      <div class="feat-desc">Derivaciones completas con lenguaje claro. Más que fórmulas — verdadera comprensión.</div>
+    </div>
+    <div class="feature">
+      <div class="feat-icon">🧩</div>
+      <div class="feat-title">Autoevaluación</div>
+      <div class="feat-desc">Quiz por capítulo con retroalimentación inmediata y explicación de cada respuesta.</div>
+    </div>
+    <div class="feature">
+      <div class="feat-icon">📱</div>
+      <div class="feat-title">Responsivo</div>
+      <div class="feat-desc">Funciona en desktop, tablet y móvil. Sin instalación ni dependencias externas.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAPTER TRACK -->
+<section class="track-section fade-up" id="chapters">
+  <div class="section-label"><span>Contenido del Curso</span></div>
+
+  <div class="track" id="trackContainer"></div>
+</section>
+
+<!-- FOOTER -->
+<footer class="fade-up">
+  <div class="footer-logo">Mechanical Engineering &amp; Mechatronics Handbook</div>
+  <p class="footer-meta">
+    Basado en <em>Mechanical Engineering and Mechatronics Handbook</em> de D. Kumar.<br>
+    Sitio interactivo desarrollado con HTML, CSS y Canvas API — sin frameworks.
+  </p>
+  <div class="footer-chips">
+    <span class="footer-chip">HTML5</span>
+    <span class="footer-chip">Canvas API</span>
+    <span class="footer-chip">Sin dependencias</span>
+    <span class="footer-chip">GitHub Pages</span>
+    <span class="footer-chip">Open Source</span>
+  </div>
+</footer>
+
+<script>
+// ─── CHAPTER DATA ─────────────────────────────────
+const chapters = [
+  {
+    num:'01', color:'blue', live:true,
+    title:'Esfuerzos y Deformaciones',
+    desc:'Ley de Hooke, diagrama σ-ε, módulo de Young, barras cónicas, barras compuestas, razón de Poisson, esfuerzos térmicos y constantes elásticas.',
+    tags:['Tensión','Compresión','Módulo E','Poisson','Térmicos'],
+    href:'./chapter1_stresses_strains.html',
+    icon:'⚙️'
+  },
+  {
+    num:'02', color:'orange', live:true,
+    title:'Fuerza Cortante y Momento Flector',
+    desc:'SFD y BMD para ménsulas y vigas biapoyadas, cargas puntuales y distribuidas, puntos de contraflexión, relaciones diferenciales.',
+    tags:['Cortante','Momento','Simulador','Diagramas','Contraflexión'],
+    href:'./chapter2_shear_bending.html',
+    icon:'📊'
+  },
+  {
+    num:'03', color:'cyan', live:false,
+    title:'Motores de Combustión Interna',
+    desc:'Motores de 2 y 4 tiempos, diesel vs. gasolina, potencia indicada y al freno, eficiencias, test de Morse, hoja de balance de calor.',
+    tags:['Motores IC','Ciclos Otto/Diesel','Potencia','Eficiencia'],
+    href:'#', icon:'🔥'
+  },
+  {
+    num:'04', color:'purple', live:false,
+    title:'Refrigeración y Aire Acondicionado',
+    desc:'COP, ciclos de refrigeración, psicrometría, carta psicrométrica, procesos de aire húmedo, tipos de sistemas de A/C.',
+    tags:['COP','Psicrometría','Ciclo de Refrigeración','A/C'],
+    href:'#', icon:'❄️'
+  },
+  {
+    num:'05', color:'blue', live:false,
+    title:'Mecánica de Fluidos',
+    desc:'Propiedades de fluidos, estática y dinámica, ecuaciones de movimiento, bernoulli, número de Reynolds, flujo laminar y turbulento.',
+    tags:['Fluidos','Bernoulli','Reynolds','Viscosidad'],
+    href:'#', icon:'💧'
+  },
+  {
+    num:'06', color:'cyan', live:false,
+    title:'Máquinas Hidráulicas',
+    desc:'Turbinas Pelton, Francis y Kaplan, bombas centrífugas, selección de bombas, sistemas hidráulicos y neumáticos.',
+    tags:['Turbinas','Bombas','Hidráulica','Neumática'],
+    href:'#', icon:'⚡'
+  },
+  {
+    num:'07', color:'yellow', live:false,
+    title:'Medición e Instrumentación',
+    desc:'Términos estáticos, errores de medición, presión, velocidad, flujo, temperatura, deformación y torque. Límites y tolerancias.',
+    tags:['Sensores','Errores','Calibración','Tolerancias'],
+    href:'#', icon:'🎯'
+  },
+  {
+    num:'08', color:'green', live:false,
+    title:'Sistemas de Control',
+    desc:'Control de lazo abierto y cerrado, servomecanismos, control de proceso, reguladores, control en secuencia y automático.',
+    tags:['PID','Lazo Cerrado','Retroalimentación','Automatización'],
+    href:'#', icon:'🔄'
+  },
+  {
+    num:'09', color:'purple', live:false,
+    title:'Mecatrónica: Conceptos y Aplicaciones',
+    desc:'Definición de mecatrónica, sensores y transductores, tipos de transductores: resistivos, inductivos, capacitivos, piezoeléctricos.',
+    tags:['Sensores','Transductores','LVDT','Piezoeléctrico'],
+    href:'#', icon:'🤖'
+  },
+  {
+    num:'10', color:'orange', live:false,
+    title:'Actuación y Sistemas Actuadores',
+    desc:'Mecanismos cinemáticos, transmisiones, engranajes, levas, cojinetes, actuadores hidráulicos y neumáticos, válvulas de control.',
+    tags:['Actuadores','Engranajes','Levas','Hidráulica'],
+    href:'#', icon:'🔧'
+  },
+  {
+    num:'11', color:'red', live:false,
+    title:'Aplicaciones de Robots',
+    desc:'Capacidades robóticas, manufactura, manejo de materiales, robots en sala limpia, programación y clasificación por ejes.',
+    tags:['Robótica','Manufactura','DOF','Automatización'],
+    href:'#', icon:'🦾'
+  },
+];
+
+// ─── BUILD TRACK ──────────────────────────────────
+const track = document.getElementById('trackContainer');
+chapters.forEach(ch => {
+  const item = document.createElement('div');
+  item.className = `chapter-item ch-${ch.color}${!ch.live?' ch-locked':''}`;
+
+  const dot = document.createElement('div');
+  dot.className = 'chapter-dot';
+  item.appendChild(dot);
+
+  const tagHTML = ch.tags.map(t => `<span class="tag">${t}</span>`).join('');
+  const statusHTML = ch.live
+    ? `<span class="ch-status status-live">● Disponible</span>`
+    : `<span class="ch-status status-soon">Próximamente</span>`;
+
+  item.innerHTML += `
+    ${ch.live ? `<a class="chapter-card" href="${ch.href}">` : `<div class="chapter-card">`}
+      <div class="ch-header">
+        <span class="ch-num" style="background:transparent;color:inherit">
+          CAP&nbsp;${ch.num}
+        </span>
+        <span class="ch-title">${ch.icon}&nbsp; ${ch.title}</span>
+        ${statusHTML}
+        ${ch.live ? `<span class="ch-arrow">→</span>` : ''}
+      </div>
+      <p class="ch-desc">${ch.desc}</p>
+      <div class="ch-tags">${tagHTML}</div>
+    ${ch.live ? '</a>' : '</div>'}
+  `;
+  track.appendChild(item);
+});
+
+// ─── BEAM ANIMATION ───────────────────────────────
+const canvas = document.getElementById('beamCanvas');
+const ctx = canvas.getContext('2d');
+let t = 0;
+
+function drawBeam() {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const bY = H / 2, bX1 = 60, bX2 = W - 60, bL = bX2 - bX1;
+
+  // Moving load position
+  const loadX = bX1 + (Math.sin(t * 0.4) * 0.5 + 0.5) * bL;
+
+  // Beam deflection — simple parabolic under point load
+  function deflect(x) {
+    const a = loadX - bX1, b = bX2 - loadX, L = bL;
+    const xi = x - bX1;
+    let d = 0;
+    if (xi >= 0 && xi <= L) {
+      // Approx deflection shape
+      if (xi <= a) d = (b * xi) / (6 * L) * (L * L - b * b - xi * xi);
+      else d = (a * (L - xi)) / (6 * L) * (2 * L * (xi) - a * a - (xi) * (xi));
+    }
+    return d * 0.00015;
+  }
+
+  // Draw deformed beam
+  ctx.beginPath();
+  ctx.moveTo(bX1, bY + deflect(bX1) * 1);
+  for (let x = bX1; x <= bX2; x += 2) {
+    const d = deflect(x);
+    ctx.lineTo(x, bY + d);
+  }
+  ctx.strokeStyle = '#1e3a5f';
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  // Beam top surface glow
+  ctx.beginPath();
+  ctx.moveTo(bX1, bY + deflect(bX1));
+  for (let x = bX1; x <= bX2; x += 2) ctx.lineTo(x, bY + deflect(x));
+  ctx.strokeStyle = '#3b82f6';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // Supports
+  function support(x, col) {
+    const sy = bY + deflect(x);
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(x, sy + 6);
+    ctx.lineTo(x - 12, sy + 28);
+    ctx.lineTo(x + 12, sy + 28);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#22c55e33';
+    ctx.fillRect(x - 16, sy + 28, 32, 3);
+  }
+  support(bX1, '#22c55e');
+  support(bX2, '#22c55e');
+
+  // Moving load arrow
+  const ldy = bY + deflect(loadX) - 8;
+  const arrowLen = 36;
+  ctx.strokeStyle = '#ef4444';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(loadX, ldy - arrowLen);
+  ctx.lineTo(loadX, ldy);
+  ctx.stroke();
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath();
+  ctx.moveTo(loadX, ldy);
+  ctx.lineTo(loadX - 7, ldy - 12);
+  ctx.lineTo(loadX + 7, ldy - 12);
+  ctx.closePath();
+  ctx.fill();
+
+  // Load label
+  ctx.fillStyle = '#ef444499';
+  ctx.font = '11px JetBrains Mono';
+  ctx.fillText('P', loadX + 8, ldy - arrowLen + 12);
+
+  // Reaction arrows (scale with deflection)
+  const reacScale = Math.abs(deflect(loadX)) * 0.0001 + 18;
+  function reacArrow(x) {
+    const ry = bY + deflect(x) + 32;
+    ctx.strokeStyle = '#22c55e88';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, ry + reacScale);
+    ctx.lineTo(x, ry);
+    ctx.stroke();
+    ctx.fillStyle = '#22c55e88';
+    ctx.beginPath();
+    ctx.moveTo(x, ry);
+    ctx.lineTo(x - 5, ry + 9);
+    ctx.lineTo(x + 5, ry + 9);
+    ctx.closePath();
+    ctx.fill();
+  }
+  reacArrow(bX1);
+  reacArrow(bX2);
+
+  // SFD suggestion below beam
+  const sY = bY + 75;
+  ctx.beginPath();
+  ctx.moveTo(bX1, sY);
+  const a2 = loadX - bX1, L2 = bL;
+  const Ra = (bX2 - loadX) / L2;
+  const Rb = (loadX - bX1) / L2;
+  ctx.lineTo(loadX, sY - Ra * 38);
+  ctx.lineTo(loadX, sY + Rb * 38);
+  ctx.lineTo(bX2, sY + Rb * 38);
+  ctx.strokeStyle = '#3b82f633';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([3, 3]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Labels
+  ctx.fillStyle = '#1e3a5f';
+  ctx.fillRect(bX1 - 4, bY + 70, bL + 8, 1);
+
+  t += 0.018;
+  requestAnimationFrame(drawBeam);
+}
+drawBeam();
+
+// ─── SCROLL FADES ─────────────────────────────────
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-up').forEach(el => io.observe(el));
+
+// ─── CHAPTER ITEM FADE-IN STAGGER ─────────────────
+const items = document.querySelectorAll('.chapter-item');
+const io2 = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'none';
+    }
+  });
+}, { threshold: 0.1 });
+items.forEach((item, i) => {
+  item.style.opacity = '0';
+  item.style.transform = 'translateX(-12px)';
+  item.style.transition = `opacity .5s ease ${i * 0.06}s, transform .5s ease ${i * 0.06}s`;
+  io2.observe(item);
+});
+</script>
+</body>
+</html>
